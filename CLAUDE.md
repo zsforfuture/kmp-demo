@@ -56,11 +56,43 @@ The `shared` module contains all business logic and UI. Platform shells are thin
 ### expect/actual Pattern
 
 Platform-specific code uses the `expect/actual` mechanism:
-- `commonMain` declares `expect fun getPlatform(): Platform` and the `Platform` interface
-- `androidMain` provides `actual fun getPlatform()` returning `AndroidPlatform` (reads `Build.VERSION.SDK_INT`)
-- `iosMain` provides `actual fun getPlatform()` returning `IOSPlatform` (reads `UIDevice` system info)
+- `getPlatform()`: Platform info — `AndroidPlatform` reads `Build.VERSION.SDK_INT`, `IOSPlatform` reads `UIDevice`
+- `createHttpClient()`: HTTP engine — Android uses `OkHttp`, iOS uses `Darwin`
+- `createDatabaseDriver()`: SQL driver — Android uses `AndroidSqliteDriver` (via `AppContextProvider.context`), iOS uses `NativeSqliteDriver`
 
 When adding new platform-specific APIs, define the `expect` declaration in `commonMain` and provide `actual` implementations in both `androidMain` and `iosMain`.
+
+### Network Layer (Ktor)
+
+```text
+commonMain/network/
+  HttpClientFactory.kt   # expect fun createHttpClient()
+  KtorClient.kt          # 封装 HttpClient + JSON + Logging + ApiResult
+  ApiResult.kt           # sealed class (Success / Error)
+commonMain/model/
+  ExampleDto.kt          # 示例 @Serializable DTO
+androidMain/network/     # OkHttp 引擎 actual
+iosMain/network/         # Darwin 引擎 actual
+```
+
+- `KtorClient` 提供 `get<T>(url)` 和 `post<T, B>(url, body)` 方法，返回 `ApiResult<T>`
+- JSON 配置：`ignoreUnknownKeys = true`, `isLenient = true`
+- Android 的 `AppContextProvider.context` 在 `KmpApp` (Application) 中初始化
+
+### Database Layer (SQLDelight)
+
+```text
+commonMain/sqldelight/   # Example.sq — SQL 表定义和查询
+commonMain/database/
+  DatabaseDriverFactory.kt  # expect fun createDatabaseDriver()
+  AppDatabase.kt            # 封装查询方法，返回 Flow<List<T>>
+androidMain/database/       # AndroidSqliteDriver actual
+iosMain/database/           # NativeSqliteDriver actual
+```
+
+- 数据库名：`SharedDatabase`，包名 `com.zs.kmptest.database`
+- `AppDatabase` 封装 CRUD 操作，查询返回 `Flow<List<Example>>`
+- SQLDelight 生成类型安全的 Kotlin 代码，schema 文件在 `commonMain/sqldelight/com/zs/kmptest/database/`
 
 ### iOS Integration Flow
 
@@ -105,6 +137,10 @@ The iOS framework is configured as **static** (`isStatic = true`) with base name
 | Kotlin | 2.3.21 |
 | Compose Multiplatform | 1.11.0 |
 | Android Gradle Plugin | 9.0.1 |
+| Ktor | 3.1.3 |
+| kotlinx.serialization | 1.8.1 |
+| SQLDelight | 2.0.2 |
+| kotlinx-coroutines | 1.10.2 |
 | Android compileSdk / targetSdk | 36 |
 | Android minSdk | 24 |
 | JVM target | 11 |
