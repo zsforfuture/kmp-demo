@@ -1,0 +1,20 @@
+CREATE TABLE example (
+    id INTEGER NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    description TEXT NOT NULL
+);
+
+selectAll:
+SELECT * FROM example;
+
+selectById:
+SELECT * FROM example WHERE id = ?;
+
+insert:
+INSERT OR REPLACE INTO example(id, name, description) VALUES (?, ?, ?);
+
+deleteById:
+DELETE FROM example WHERE id = ?;
+
+deleteAll:
+DELETE FROM example;
