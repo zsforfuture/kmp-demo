@@ -371,6 +371,82 @@ class ExampleListViewModel(private val database: AppDatabase = AppDatabase()) : 
 
 The Flow automatically emits updates when data changes, so no manual refresh is needed.
 
+## iOS UI Adaptation
+
+iOS has notch / Dynamic Island and home indicator that require special safe area handling. The project uses edge-to-edge layout with manual safe area management.
+
+### SwiftUI Side — ContentView.swift
+
+The `ComposeView` must use `.ignoresSafeArea()` so the app fills the entire screen:
+
+```swift
+struct ContentView: View {
+    var body: some View {
+        ComposeView()
+            .ignoresSafeArea()
+    }
+}
+```
+
+Do NOT use `.ignoresSafeArea(.keyboard)` — it respects the safe area and prevents edge-to-edge rendering. Always use plain `.ignoresSafeArea()`.
+
+### Compose Side — Safe Area Handling
+
+Since SwiftUI passes the full screen to Compose, safe area padding must be handled in Compose:
+
+```kotlin
+val density = LocalDensity.current
+val safeTop = with(density) { WindowInsets.safeDrawing.getTop(this).toDp() }
+
+Scaffold(
+    contentWindowInsets = WindowInsets(0, 0, 0, 0),
+    bottomBar = {
+        NavigationBar {
+            // NavigationBar internally handles bottom safe area (home indicator)
+        }
+    }
+) { innerPadding ->
+    Box(
+        modifier = Modifier
+            .padding(top = safeTop)    // Avoid notch / Dynamic Island
+            .padding(innerPadding)     // Scaffold's padding (includes NavigationBar height)
+            .fillMaxSize()
+    ) {
+        // Screen content
+    }
+}
+```
+
+Key rules:
+- **`contentWindowInsets = WindowInsets(0, 0, 0, 0)`** — disable Scaffold's automatic safe area padding. Without this, Scaffold adds both top AND bottom safe area, causing the bottom bar to be too tall (double-padded with the NavigationBar's own bottom handling)
+- **Top safe area** — manually add `safeTop` padding to content to avoid notch / Dynamic Island
+- **Bottom safe area** — let `NavigationBar` handle it internally; do NOT add extra bottom safe area padding
+- **`WindowInsetsSides` is NOT available** in Compose Multiplatform — use `WindowInsets.safeDrawing.getTop()/getBottom()` with `LocalDensity` to compute insets manually
+
+### Xcode Project — Linker Flags
+
+SQLDelight and Ktor require system libraries on iOS. Add to Xcode project Build Settings > Other Linker Flags (both Debug and Release):
+
+```
+$(inherited)
+-lsqlite3
+-lc++
+```
+
+- `-lsqlite3` — required by SQLDelight's `NativeSqliteDriver`
+- `-lc++` — required by Ktor's Darwin engine (C++ dependency)
+
+Without these, iOS build fails with `Undefined symbol: _sqlite3_*` and `Could not find framework 'UIUtilities'`.
+
+### Common iOS Layout Issues
+
+| Problem | Cause | Fix |
+|---|---|---|
+| Content behind notch | Missing top safe area | Add `Modifier.padding(top = safeTop)` |
+| Bottom bar too tall | Double bottom safe area (Scaffold + NavigationBar) | Use `contentWindowInsets = WindowInsets(0,0,0,0)` |
+| Home indicator overlap | No bottom safe area | Let NavigationBar handle it, don't override |
+| Linker errors | Missing system libs | Add `-lsqlite3 -lc++` to Xcode linker flags |
+
 ## expect/actual for Platform Features
 
 When you need a platform-specific capability (e.g., device info, haptic feedback, file system access), use the `expect/actual` pattern — never put platform code directly in commonMain:
