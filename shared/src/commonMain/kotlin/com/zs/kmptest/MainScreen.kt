@@ -1,31 +1,22 @@
 package com.zs.kmptest
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
 import com.zs.kmptest.ui.discover.DiscoverScreen
 import com.zs.kmptest.ui.home.HomeScreen
 import com.zs.kmptest.ui.settings.SettingsScreen
@@ -48,46 +39,23 @@ fun MainScreen() {
 
     val density = LocalDensity.current
     val safeTop = with(density) { WindowInsets.safeDrawing.getTop(this).toDp() }
-    val safeBottom = with(density) { WindowInsets.safeDrawing.getBottom(this).toDp() }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            Surface(
-                color = MaterialTheme.colorScheme.surfaceContainer,
-                shadowElevation = 3.dp
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(49.dp + safeBottom)
-                        .padding(bottom = safeBottom),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    tabs.forEachIndexed { index, tab ->
-                        Box(
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    onClick = { selectedIndex = index }
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
+            NavigationBar {
+                tabs.forEachIndexed { index, tab ->
+                    NavigationBarItem(
+                        icon = {
                             Icon(
                                 painter = painterResource(tab.iconRes),
-                                contentDescription = tab.contentDesc,
-                                modifier = Modifier.size(24.dp),
-                                tint = if (selectedIndex == index) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
+                                contentDescription = tab.contentDesc
                             )
-                        }
-                    }
+                        },
+                        label = { Text(tab.contentDesc) },
+                        selected = selectedIndex == index,
+                        onClick = { selectedIndex = index }
+                    )
                 }
             }
         }
