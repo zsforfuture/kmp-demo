@@ -1,7 +1,6 @@
 package com.zs.kmptest
 
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -38,9 +37,7 @@ fun MainScreen() {
     Scaffold(
         contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
-            NavigationBar(
-                windowInsets = WindowInsets.safeDrawing
-            ) {
+            NavigationBar {
                 tabs.forEachIndexed { index, tab ->
                     NavigationBarItem(
                         icon = {
