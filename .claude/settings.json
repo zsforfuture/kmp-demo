@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew :androidApp:assembleDebug)",
+      "Bash(./gradlew :shared:testAndroidHostTest)",
+      "Bash(./gradlew :shared:generateCommonMainSharedDatabaseInterface)",
+      "Bash(gh auth *)",
+      "Bash(brew list *)",
+      "Bash(brew install *)",
+      "Bash(gh repo *)",
+      "Bash(gh api *)",
+      "Bash(git remote *)",
+      "Bash(git branch *)",
+      "Bash(git push *)",
+      "Bash(mkdir -p /Users/zs/Desktop/project/app-test/.claude/skills/compose-ui)",
+      "Edit(/.claude/skills/compose-ui/**)",
+      "Bash(mkdir -p /Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1)",
+      "Bash(mkdir -p /Users/zs/Desktop/project/app-test/shared/src/commonMain/kotlin/com/zs/kmptest/ui/userlist && mkdir -p /Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/with_skill/outputs)",
+      "Bash(mkdir -p /Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/without_skill/outputs)",
+      "Edit(/.claude/skills/compose-ui-workspace/**)",
+      "Bash(mkdir -p /Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/with_skill/outputs/model)",
+      "Bash(mkdir -p /Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/with_skill/outputs/ui/userlist)",
+      "Bash(cp /Users/zs/Desktop/project/app-test/shared/src/commonMain/kotlin/com/zs/kmptest/model/UserDto.kt /Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/with_skill/outputs/model/UserDto.kt)",
+      "Bash(cp /Users/zs/Desktop/project/app-test/shared/src/commonMain/kotlin/com/zs/kmptest/ui/userlist/UserListViewModel.kt /Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/with_skill/outputs/ui/userlist/UserListViewModel.kt)",
+      "Bash(cp /Users/zs/Desktop/project/app-test/shared/src/commonMain/kotlin/com/zs/kmptest/ui/userlist/UserListScreen.kt /Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/with_skill/outputs/ui/userlist/UserListScreen.kt)"
+    ],
+    "additionalDirectories": [
+      "/Users/zs/Desktop/project/app-test/.claude/skills",
+      "/Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace",
+      "/Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/with_skill",
+      "/Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/without_skill"
+    ]
+  }
+}
