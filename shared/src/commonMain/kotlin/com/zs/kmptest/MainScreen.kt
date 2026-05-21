@@ -1,19 +1,31 @@
 package com.zs.kmptest
 
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import com.zs.kmptest.ui.discover.DiscoverScreen
 import com.zs.kmptest.ui.home.HomeScreen
 import com.zs.kmptest.ui.settings.SettingsScreen
@@ -34,29 +46,59 @@ fun MainScreen() {
         TabItem(Res.drawable.ic_settings, "设置")
     )
 
+    val density = LocalDensity.current
+    val safeTop = with(density) { WindowInsets.safeDrawing.getTop(this).toDp() }
+    val safeBottom = with(density) { WindowInsets.safeDrawing.getBottom(this).toDp() }
+
     Scaffold(
-        contentWindowInsets = WindowInsets.safeDrawing,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            NavigationBar {
-                tabs.forEachIndexed { index, tab ->
-                    NavigationBarItem(
-                        icon = {
-                            Icon(
-                                painter = painterResource(tab.iconRes),
-                                contentDescription = tab.contentDesc
-                            )
-                        },
-                        selected = selectedIndex == index,
-                        onClick = { selectedIndex = index }
-                    )
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 3.dp
+            ) {
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(49.dp)
+                            .padding(bottom = safeBottom),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        tabs.forEachIndexed { index, tab ->
+                            IconButton(
+                                onClick = { selectedIndex = index },
+                                modifier = Modifier.size(48.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(tab.iconRes),
+                                    contentDescription = tab.contentDesc,
+                                    tint = if (selectedIndex == index) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
     ) { innerPadding ->
-        when (selectedIndex) {
-            0 -> HomeScreen(modifier = Modifier.padding(innerPadding).fillMaxSize())
-            1 -> DiscoverScreen(modifier = Modifier.padding(innerPadding).fillMaxSize())
-            2 -> SettingsScreen(modifier = Modifier.padding(innerPadding).fillMaxSize())
+        Box(
+            modifier = Modifier
+                .padding(top = safeTop)
+                .padding(innerPadding)
+                .fillMaxSize()
+        ) {
+            when (selectedIndex) {
+                0 -> HomeScreen()
+                1 -> DiscoverScreen()
+                2 -> SettingsScreen()
+            }
         }
     }
 }
