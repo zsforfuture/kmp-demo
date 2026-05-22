@@ -3,6 +3,7 @@ package com.zs.kmptest.core.ai
 import com.zs.kmptest.model.ai.AiConfig
 import com.zs.kmptest.network.ApiResult
 import com.zs.kmptest.network.KtorClient
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -48,6 +49,7 @@ class LlmClient {
             val url = config.baseUrl.trimEnd('/') + "/chat/completions"
             val responseBody = ktorClient.httpClient.post(url) {
                 contentType(ContentType.Application.Json)
+                header("Authorization", "Bearer ${config.apiKey}")
                 setBody(json.encodeToString(ChatRequest.serializer(), request))
             }.bodyAsText()
             val response = json.decodeFromString(ChatResponse.serializer(), responseBody)
