@@ -1,0 +1,18 @@
+CREATE TABLE ai_summary (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    type TEXT NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    content TEXT NOT NULL DEFAULT '',
+    structured_insights TEXT NOT NULL DEFAULT '{}',
+    personality_used TEXT NOT NULL DEFAULT '',
+    generated_by TEXT NOT NULL DEFAULT 'rule',
+    created_at INTEGER NOT NULL
+);
+
+selectRecentSummaries:
+SELECT * FROM ai_summary WHERE user_id = ? AND type = ? ORDER BY created_at DESC LIMIT 10;
+
+insertAiSummary:
+INSERT OR REPLACE INTO ai_summary(id, user_id, type, title, content, structured_insights, personality_used, generated_by, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);

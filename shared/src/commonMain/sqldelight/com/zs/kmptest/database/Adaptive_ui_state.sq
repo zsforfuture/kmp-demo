@@ -1,0 +1,18 @@
+CREATE TABLE adaptive_ui_state (
+    id TEXT NOT NULL PRIMARY KEY,
+    page TEXT NOT NULL,
+    layout_style TEXT NOT NULL DEFAULT '',
+    component_order TEXT NOT NULL DEFAULT '[]',
+    primary_message TEXT NOT NULL DEFAULT '',
+    primary_action TEXT NOT NULL DEFAULT '{}',
+    reason TEXT NOT NULL DEFAULT '',
+    generated_by TEXT NOT NULL DEFAULT 'rule',
+    created_at INTEGER NOT NULL
+);
+
+selectAdaptiveUiState:
+SELECT * FROM adaptive_ui_state WHERE page = ? ORDER BY created_at DESC LIMIT 1;
+
+insertAdaptiveUiState:
+INSERT OR REPLACE INTO adaptive_ui_state(id, page, layout_style, component_order, primary_message, primary_action, reason, generated_by, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);

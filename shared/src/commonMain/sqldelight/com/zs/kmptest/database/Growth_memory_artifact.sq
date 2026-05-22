@@ -1,0 +1,17 @@
+CREATE TABLE growth_memory_artifact (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    source_event_id TEXT,
+    visual_token TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL
+);
+
+selectMemoryArtifacts:
+SELECT * FROM growth_memory_artifact WHERE user_id = ? ORDER BY created_at DESC LIMIT 50;
+
+insertMemoryArtifact:
+INSERT OR REPLACE INTO growth_memory_artifact(id, user_id, type, title, description, source_event_id, visual_token, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);

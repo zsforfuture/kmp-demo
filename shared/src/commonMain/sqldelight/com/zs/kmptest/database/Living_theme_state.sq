@@ -1,0 +1,21 @@
+CREATE TABLE living_theme_state (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    base_space TEXT NOT NULL DEFAULT 'garden',
+    growth_stage INTEGER NOT NULL DEFAULT 1,
+    energy_state TEXT NOT NULL DEFAULT 'medium',
+    focus_rhythm TEXT NOT NULL DEFAULT 'inactive',
+    battle_mood TEXT NOT NULL DEFAULT 'none',
+    reflection_depth INTEGER NOT NULL DEFAULT 0,
+    active_style TEXT NOT NULL DEFAULT 'warm_organic',
+    active_theme_mode TEXT NOT NULL DEFAULT 'calm_focus',
+    animation_intensity INTEGER NOT NULL DEFAULT 2,
+    updated_at INTEGER NOT NULL DEFAULT 0
+);
+
+selectThemeState:
+SELECT * FROM living_theme_state WHERE user_id = ?;
+
+insertThemeState:
+INSERT OR REPLACE INTO living_theme_state(id, user_id, base_space, growth_stage, energy_state, focus_rhythm, battle_mood, reflection_depth, active_style, active_theme_mode, animation_intensity, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);

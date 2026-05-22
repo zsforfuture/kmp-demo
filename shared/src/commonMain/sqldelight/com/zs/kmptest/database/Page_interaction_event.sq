@@ -1,0 +1,15 @@
+CREATE TABLE page_interaction_event (
+    id TEXT NOT NULL PRIMARY KEY,
+    page TEXT NOT NULL,
+    component_id TEXT NOT NULL,
+    action TEXT NOT NULL,
+    duration_millis INTEGER,
+    created_at INTEGER NOT NULL
+);
+
+insertInteractionEvent:
+INSERT OR REPLACE INTO page_interaction_event(id, page, component_id, action, duration_millis, created_at)
+VALUES (?, ?, ?, ?, ?, ?);
+
+selectRecentInteractions:
+SELECT * FROM page_interaction_event WHERE page = ? ORDER BY created_at DESC LIMIT 50;

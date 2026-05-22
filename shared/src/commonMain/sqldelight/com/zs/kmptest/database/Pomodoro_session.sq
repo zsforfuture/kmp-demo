@@ -1,0 +1,25 @@
+CREATE TABLE pomodoro_session (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    task_title TEXT NOT NULL,
+    planned_minutes INTEGER NOT NULL,
+    actual_minutes INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'running',
+    linked_enemy_id TEXT,
+    xp_earned INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    completed_at INTEGER
+);
+
+selectRecentPomodoros:
+SELECT * FROM pomodoro_session WHERE user_id = ? ORDER BY created_at DESC LIMIT 20;
+
+selectPomodoroById:
+SELECT * FROM pomodoro_session WHERE id = ?;
+
+insertPomodoroSession:
+INSERT OR REPLACE INTO pomodoro_session(id, user_id, task_title, planned_minutes, actual_minutes, status, linked_enemy_id, xp_earned, created_at, completed_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updatePomodoroStatus:
+UPDATE pomodoro_session SET status = ?, actual_minutes = ?, completed_at = ? WHERE id = ?;

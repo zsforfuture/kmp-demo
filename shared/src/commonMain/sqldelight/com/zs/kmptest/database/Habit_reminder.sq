@@ -1,0 +1,18 @@
+CREATE TABLE habit_reminder (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    enemy_id TEXT NOT NULL,
+    reminder_type TEXT NOT NULL,
+    trigger_time TEXT,
+    trigger_scene TEXT,
+    message TEXT NOT NULL DEFAULT '',
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at INTEGER NOT NULL
+);
+
+selectActiveReminders:
+SELECT * FROM habit_reminder WHERE user_id = ? AND is_active = 1;
+
+insertReminder:
+INSERT OR REPLACE INTO habit_reminder(id, user_id, enemy_id, reminder_type, trigger_time, trigger_scene, message, is_active, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);

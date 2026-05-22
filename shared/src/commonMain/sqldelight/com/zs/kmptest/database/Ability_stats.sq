@@ -1,0 +1,17 @@
+CREATE TABLE ability_stats (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    agility INTEGER NOT NULL DEFAULT 0,
+    memory INTEGER NOT NULL DEFAULT 0,
+    focus INTEGER NOT NULL DEFAULT 0,
+    self_control INTEGER NOT NULL DEFAULT 0,
+    reflection INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL DEFAULT 0
+);
+
+selectAbilityStatsByUserId:
+SELECT * FROM ability_stats WHERE user_id = ?;
+
+insertAbilityStats:
+INSERT OR REPLACE INTO ability_stats(id, user_id, agility, memory, focus, self_control, reflection, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);

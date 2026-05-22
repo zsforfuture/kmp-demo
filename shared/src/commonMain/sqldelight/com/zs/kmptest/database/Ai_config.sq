@@ -1,0 +1,21 @@
+CREATE TABLE ai_config (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    base_url TEXT NOT NULL DEFAULT '',
+    api_key TEXT NOT NULL DEFAULT '',
+    model_name TEXT NOT NULL DEFAULT '',
+    temperature REAL NOT NULL DEFAULT 0.7,
+    max_tokens INTEGER NOT NULL DEFAULT 2048,
+    stream_enabled INTEGER NOT NULL DEFAULT 0,
+    proxy_url TEXT,
+    is_configured INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL DEFAULT 0
+);
+
+selectAiConfig:
+SELECT * FROM ai_config WHERE user_id = ?;
+
+insertAiConfig:
+INSERT OR REPLACE INTO ai_config(id, user_id, base_url, api_key, model_name, temperature, max_tokens, stream_enabled, proxy_url, is_configured, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);

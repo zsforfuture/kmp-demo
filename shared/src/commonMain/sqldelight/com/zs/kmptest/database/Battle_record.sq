@@ -1,0 +1,18 @@
+CREATE TABLE battle_record (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    enemy_id TEXT NOT NULL,
+    action_type TEXT NOT NULL,
+    damage INTEGER NOT NULL,
+    trigger_reason TEXT NOT NULL DEFAULT '',
+    xp_earned INTEGER NOT NULL DEFAULT 0,
+    ai_feedback TEXT,
+    created_at INTEGER NOT NULL
+);
+
+selectBattleRecordsByEnemy:
+SELECT * FROM battle_record WHERE enemy_id = ? ORDER BY created_at DESC LIMIT 50;
+
+insertBattleRecord:
+INSERT OR REPLACE INTO battle_record(id, user_id, enemy_id, action_type, damage, trigger_reason, xp_earned, ai_feedback, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);

@@ -1,0 +1,32 @@
+CREATE TABLE habit_enemy (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    habit_type TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    trigger_scene TEXT NOT NULL DEFAULT '',
+    common_causes TEXT NOT NULL DEFAULT '[]',
+    hp INTEGER NOT NULL,
+    max_hp INTEGER NOT NULL,
+    attack_power INTEGER NOT NULL DEFAULT 10,
+    weakness TEXT NOT NULL DEFAULT '[]',
+    replacement_actions TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'active',
+    phase TEXT NOT NULL DEFAULT '',
+    sealed_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+selectActiveEnemies:
+SELECT * FROM habit_enemy WHERE user_id = ? AND status = 'active' ORDER BY updated_at DESC;
+
+selectEnemyById:
+SELECT * FROM habit_enemy WHERE id = ?;
+
+insertEnemy:
+INSERT OR REPLACE INTO habit_enemy(id, user_id, name, habit_type, description, trigger_scene, common_causes, hp, max_hp, attack_power, weakness, replacement_actions, status, phase, sealed_at, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateEnemyHp:
+UPDATE habit_enemy SET hp = ?, status = ?, sealed_at = ?, updated_at = ? WHERE id = ?;

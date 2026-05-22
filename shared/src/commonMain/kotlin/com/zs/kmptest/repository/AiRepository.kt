@@ -51,6 +51,7 @@ class AiRepository(private val db: AppDatabase) {
         db.adaptiveUiStateQueries.insertAdaptiveUiState(
             state.id, state.page, state.layoutStyle,
             json.encodeToString(kotlinx.serialization.serializer<List<String>>(), state.componentOrder),
+            state.primaryMessage,
             json.encodeToString(kotlinx.serialization.serializer<PageAction?>(), state.primaryAction),
             state.reason, state.generatedBy, state.createdAt
         )
