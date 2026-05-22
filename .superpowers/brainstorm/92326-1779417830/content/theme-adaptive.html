@@ -1,0 +1,80 @@
+<h2>Theme System & Adaptive UI Engine</h2>
+<p class="subtitle">Multi-style themes + rule-based adaptive layout</p>
+
+<div class="section">
+<h3>4 Base Theme Styles</h3>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 140px; background: linear-gradient(135deg, #F5E6D3, #D4C4B0); border-radius: 12px; padding: 16px; text-align: center;">
+    <div style="font-size: 24px; margin-bottom: 4px;">🌿</div>
+    <b style="color: #5B8A72;">Warm Organic</b>
+    <div style="font-size: 10px; color: #8B7355; margin-top: 4px;">Earth tones<br>Gentle shadows<br>Nature metaphor</div>
+  </div>
+  <div style="flex: 1; min-width: 140px; background: linear-gradient(135deg, #1A1A2E, #0F3460); border-radius: 12px; padding: 16px; text-align: center; color: #e0e0e0;">
+    <div style="font-size: 24px; margin-bottom: 4px;">⚔️</div>
+    <b style="color: #E94560;">Dark Cyber</b>
+    <div style="font-size: 10px; color: #aaa; margin-top: 4px;">Neon accents<br>Glow effects<br>Battle energy</div>
+  </div>
+  <div style="flex: 1; min-width: 140px; background: linear-gradient(135deg, #FFF5F5, #E6F0FF); border-radius: 12px; padding: 16px; text-align: center;">
+    <div style="font-size: 24px; margin-bottom: 4px;">✨</div>
+    <b style="color: #7C4DFF;">Soft Playful</b>
+    <div style="font-size: 10px; color: #999; margin-top: 4px;">Pastel palette<br>Rounded shapes<br>Friendly vibe</div>
+  </div>
+  <div style="flex: 1; min-width: 140px; background: #FAFAFA; border-radius: 12px; padding: 16px; text-align: center; border: 1px solid #e0e0e0;">
+    <div style="font-size: 24px; margin-bottom: 4px;">◉</div>
+    <b style="color: #1A1A1A;">Minimal Clean</b>
+    <div style="font-size: 10px; color: #999; margin-top: 4px;">Mono + accent<br>Whitespace<br>Data-forward</div>
+  </div>
+</div>
+<div style="margin-top: 8px; font-size: 11px; color: #888; text-align: center;">
+  User picks base style → Living theme layer modifies on top (energy, growth stage, battle mood)
+</div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+<h3>Living Theme State Machine</h3>
+<div style="background: #f5f5f5; border-radius: 12px; padding: 16px; font-size: 12px; line-height: 1.7;">
+  <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+    <span style="background: #c8e6c9; padding: 4px 10px; border-radius: 6px; color: #2e7d32;">🔄 calm_focus</span>
+    <span style="background: #ffcdd2; padding: 4px 10px; border-radius: 6px; color: #c62828;">⚔️ battle_mode</span>
+    <span style="background: #e1bee7; padding: 4px 10px; border-radius: 6px; color: #6a1b9a;">📖 growth_diary</span>
+    <span style="background: #fff9c4; padding: 4px 10px; border-radius: 6px; color: #f57f17;">⚡ quick_training</span>
+    <span style="background: #e0e0e0; padding: 4px 10px; border-radius: 6px; color: #616161;">🌙 low_energy_repair</span>
+    <span style="background: #b2dfdb; padding: 4px 10px; border-radius: 6px; color: #00695c;">🏆 growth_memorial</span>
+    <span style="background: #bbdefb; padding: 4px 10px; border-radius: 6px; color: #1565c0;">🎯 focus_stable</span>
+  </div>
+  <b>Transition rules (V0.1 local):</b><br>
+  • User completes 3+ pomodoros this week → focus_stable<br>
+  • User active in battle → battle_mode<br>
+  • User skips 3+ tasks in 2 days → low_energy_repair<br>
+  • User completes daily summary → growth_diary<br>
+  • User levels up or seals enemy → growth_memorial (temporary, 1 day)<br>
+  • Default / no strong signal → calm_focus
+</div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+<h3>Adaptive Layout Engine</h3>
+<div style="background: #f5f5f5; border-radius: 12px; padding: 16px; font-size: 12px; line-height: 1.7;">
+  <b>Each page has a component pool:</b><br>
+  Home: LevelHeader, TodayQuest, ActiveEnemy, PomodoroFocus, RecommendedTraining, AiInsight, GrowthRadar, StreakCalendar, RiskReminder<br><br>
+  <b>Layout decision flow:</b><br>
+  1. Read AdaptiveUiProfile from DB (last saved state for this page)<br>
+  2. Run local rules → compute component order, primary action, message<br>
+  3. If AI available → send context, get AI page suggestion JSON<br>
+  4. Parse AI response → merge with local rules (AI overrides order/message, not safety)<br>
+  5. If AI fails → use local rules result<br>
+  6. Render components in determined order with personality-matched copy<br>
+  7. Log interaction events for next adaptation cycle
+</div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+<h3>Personality → Copy Mapping</h3>
+<div style="font-size: 12px; line-height: 1.7;">
+  <div style="background: #e8f5e9; border-radius: 8px; padding: 8px 12px; margin-bottom: 4px;"><b>Gentle:</b> "今天不用一下子做到完美，先完成3分钟专注 🌿"</div>
+  <div style="background: #fce4ec; border-radius: 8px; padding: 8px 12px; margin-bottom: 4px;"><b>Strict:</b> "你已连续两天被拖延击中。现在开始15分钟番茄钟。"</div>
+  <div style="background: #fff3e0; border-radius: 8px; padding: 8px 12px; margin-bottom: 4px;"><b>Hot-blooded:</b> "短视频魅影又在试探你！完成干扰过滤训练，打掉20HP！⚔️"</div>
+  <div style="background: #e3f2fd; border-radius: 8px; padding: 8px 12px; margin-bottom: 4px;"><b>Analytical:</b> "过去7天23:00后失败率最高，建议22:30提醒。"</div>
+  <div style="background: #faf0ff; border-radius: 8px; padding: 8px 12px;"><b>Humorous:</b> "拖延领主又探头了，5分钟把它请出去，开始就赢一半 😏"</div>
+</div>
+</div>

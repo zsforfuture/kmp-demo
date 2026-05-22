@@ -1,0 +1,137 @@
+<h2>Pomodoro Focus & AI Agent Architecture</h2>
+<p class="subtitle">Timer mechanics + local-first AI pipeline</p>
+
+<div class="section">
+<h3>Pomodoro Module</h3>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 220px; background: #fff3e0; border-radius: 12px; padding: 16px; font-size: 12px; line-height: 1.7;">
+    <b style="color: #e65100;">Timer Flow</b><br><br>
+    1. User creates focus task (title + optional enemy link)<br>
+    2. Select duration: 15 / 25 / 45 / 60 min or custom<br>
+    3. Countdown starts → ring animation + progress<br>
+    4. Actions: pause / give up / complete<br>
+    5. Complete → XP +25, Focus Coins, focus ability +1<br>
+    6. If linked enemy → +20HP damage<br>
+    7. Short break (5 min) / Long break (15 min after 4)<br>
+    8. Record saved to pomodoro_session table
+  </div>
+  <div style="flex: 1; min-width: 220px; background: #e8f5e9; border-radius: 12px; padding: 16px; font-size: 12px; line-height: 1.7;">
+    <b style="color: #2e7d32;">Focus Screen Layout</b><br><br>
+    <div style="background: white; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 8px; border: 1px solid #ddd;">
+      <div style="font-size: 11px; color: #999;">🎯 深度工作</div>
+      <div style="font-size: 36px; font-weight: 700; color: #e65100; margin: 8px 0;">25:00</div>
+      <div style="display: flex; justify-content: center; gap: 8px;">
+        <span style="background: #4caf50; color: white; padding: 4px 12px; border-radius: 6px; font-size: 11px;">▶ Start</span>
+        <span style="background: #eee; padding: 4px 12px; border-radius: 6px; font-size: 11px;">⏸ Pause</span>
+        <span style="background: #eee; padding: 4px 12px; border-radius: 6px; font-size: 11px;">✕ Stop</span>
+      </div>
+    </div>
+    <div style="font-size: 11px; color: #666;">
+      Linked enemy shown below timer<br>
+      Break suggestion after completion<br>
+      AI/local recommends task + duration
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+<h3>AI Agent Architecture (Local-First)</h3>
+<div style="background: #f5f5f5; border-radius: 12px; padding: 16px; font-size: 12px; line-height: 1.7;">
+
+  <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px;">
+    <div style="flex: 1; min-width: 200px;">
+      <b style="color: #1565c0;">Context Builder</b><br>
+      Reads from DB → assembles JSON context:<br>
+      • User profile + abilities<br>
+      • Today's sessions (training/pomodoro)<br>
+      • Active enemies + battle records<br>
+      • Recent summaries<br>
+      • Interaction events (last 7 days)<br>
+      • Current personality + theme state
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+      <b style="color: #7b1fa2;">Prompt Manager</b><br>
+      Template library in code:<br>
+      • enemy_generation.md<br>
+      • daily_summary.md<br>
+      • page_suggestion.md<br>
+      • training_explanation.md<br>
+      • personality_system.md<br>
+      Templates are strings with {{placeholders}}
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px;">
+    <div style="flex: 1; min-width: 200px;">
+      <b style="color: #2e7d32;">LLM Client</b><br>
+      Uses existing KtorClient:<br>
+      • POST to user's base_url/chat/completions<br>
+      • System prompt = personality + task template<br>
+      • User message = context JSON<br>
+      • Stream or non-stream based on config<br>
+      • Timeout from ai_config
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+      <b style="color: #c62828;">Response Parser</b><br>
+      Parse LLM output:<br>
+      • Try JSON parse first<br>
+      • Fallback: regex extract JSON block<br>
+      • Validate required fields per task type<br>
+      • On parse failure → use local rule fallback
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 200px;">
+      <b style="color: #f57f17;">Safety Filter</b><br>
+      Post-parse checks:<br>
+      • No external URLs in output<br>
+      • No medical/diagnostic claims<br>
+      • No shaming language patterns<br>
+      • No instruction to modify settings/data<br>
+      Violations → strip that section, log warning
+    </div>
+    <div style="flex: 1; min-width: 200px;">
+      <b style="color: #00695c;">Memory Writer</b><br>
+      Write AI results back to DB:<br>
+      • Enemy → habit_enemy table<br>
+      • Summary → ai_summary table<br>
+      • Page suggestion → adaptive_ui_state<br>
+      • Feedback → battle_record.ai_feedback<br>
+      All writes tagged with generated_by="ai"
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+<h3>AI Request Flow</h3>
+<div style="background: #e8eaf6; border-radius: 12px; padding: 16px; font-size: 12px; line-height: 1.7;">
+  <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+    <span style="background: #c5cae9; padding: 4px 10px; border-radius: 6px;">Trigger Event</span>
+    <span style="color: #666;">→</span>
+    <span style="background: #c5cae9; padding: 4px 10px; border-radius: 6px;">Check AI Available?</span>
+    <span style="color: #666;">→ No →</span>
+    <span style="background: #ffe0b2; padding: 4px 10px; border-radius: 6px;">Local Rule Fallback</span>
+  </div>
+  <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; padding-left: 200px;">
+    <span style="color: #666;">→ Yes →</span>
+    <span style="background: #c5cae9; padding: 4px 10px; border-radius: 6px;">Build Context</span>
+    <span style="color: #666;">→</span>
+    <span style="background: #c5cae9; padding: 4px 10px; border-radius: 6px;">Apply Prompt Template</span>
+    <span style="color: #666;">→</span>
+    <span style="background: #c5cae9; padding: 4px 10px; border-radius: 6px;">Call LLM</span>
+    <span style="color: #666;">→</span>
+    <span style="background: #c5cae9; padding: 4px 10px; border-radius: 6px;">Parse Response</span>
+    <span style="color: #666;">→</span>
+    <span style="background: #c5cae9; padding: 4px 10px; border-radius: 6px;">Safety Filter</span>
+    <span style="color: #666;">→</span>
+    <span style="background: #c8e6c9; padding: 4px 10px; border-radius: 6px;">Write to DB</span>
+  </div>
+  <div style="margin-top: 8px; color: #888; font-size: 11px;">
+    All AI calls are async (coroutine) — never block UI. User can continue using app while AI processes.
+  </div>
+</div>
+</div>

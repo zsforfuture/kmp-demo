@@ -1,0 +1,104 @@
+<h2>Training Games & Battle System</h2>
+<p class="subtitle">V0.1: 3 games + enemy creation/combat</p>
+
+<div class="section">
+<h3>Training Games (V0.1)</h3>
+
+<div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;">
+  <div style="flex: 1; min-width: 220px; background: #e3f2fd; border-radius: 12px; padding: 16px;">
+    <b style="color: #1565c0;">🧠 Quick Classify (快速分类)</b>
+    <div style="font-size: 11px; color: #555; margin-top: 6px; line-height: 1.6;">
+      <b>Ability:</b> Agility<br>
+      <b>Flow:</b> Item appears → user taps category button → next item<br>
+      <b>Difficulty scale:</b><br>
+      L1: 2 categories, 3s per item<br>
+      L2: 3 categories, 2s per item, mixed types<br>
+      L3: 4 categories, 1.5s, rule switches mid-game<br>
+      <b>Metrics:</b> reaction time, accuracy, streak<br>
+      <b>Duration:</b> 30s–90s rounds
+    </div>
+  </div>
+  <div style="flex: 1; min-width: 220px; background: #e8f5e9; border-radius: 12px; padding: 16px;">
+    <b style="color: #2e7d32;">🔢 Number Echo (数字回声)</b>
+    <div style="font-size: 11px; color: #555; margin-top: 6px; line-height: 1.6;">
+      <b>Ability:</b> Memory<br>
+      <b>Flow:</b> Show number sequence → hide → user types back<br>
+      <b>Difficulty scale:</b><br>
+      L1: 3–4 digits, 3s display<br>
+      L2: 5–6 digits, 2s display<br>
+      L3: 7–9 digits, 1.5s, reverse order option<br>
+      <b>Metrics:</b> max digits correct, accuracy<br>
+      <b>Duration:</b> 5–8 rounds per session
+    </div>
+  </div>
+  <div style="flex: 1; min-width: 220px; background: #fff3e0; border-radius: 12px; padding: 16px;">
+    <b style="color: #e65100;">🎯 Distraction Filter (干扰过滤)</b>
+    <div style="font-size: 11px; color: #555; margin-top: 6px; line-height: 1.6;">
+      <b>Ability:</b> Focus<br>
+      <b>Flow:</b> Moving elements on screen → tap targets, avoid distractors<br>
+      <b>Difficulty scale:</b><br>
+      L1: few elements, slow, 2 types<br>
+      L2: more elements, faster, 3 types<br>
+      L3: dense, fast, similar-looking distractors<br>
+      <b>Metrics:</b> hits, false taps, reaction time<br>
+      <b>Duration:</b> 30s–60s rounds
+    </div>
+  </div>
+</div>
+
+<div style="background: #f5f5f5; border-radius: 10px; padding: 12px; font-size: 12px; line-height: 1.6;">
+  <b>Common game lifecycle:</b><br>
+  1. Pre-game: show principle explanation (personality-matched copy)<br>
+  2. Countdown: 3-2-1<br>
+  3. Gameplay: timed interaction loop<br>
+  4. Result: score breakdown (XP +10–40, ability delta, enemy damage if linked)<br>
+  5. Post-game: AI/local feedback + next step suggestion
+</div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+<h3>Enemy Creation (V0.1)</h3>
+<div style="background: #fce4ec; border-radius: 12px; padding: 16px; font-size: 12px; line-height: 1.8;">
+  <b>User input:</b> "我总是在晚上12点以后刷短视频，停不下来"<br><br>
+  <b>If AI configured:</b><br>
+  → Send to LLM with enemy prompt template<br>
+  → Parse structured JSON response (name, description, weakness, replacements, HP, etc.)<br>
+  → Safety filter check → save to DB<br><br>
+  <b>If no AI:</b><br>
+  → Match keyword to preset template ("late_night_video")<br>
+  → Fill template with user input<br>
+  → "深夜短视频魅影" with preset weakness & replacements → save to DB<br><br>
+  <b>Enemy HP formula:</b> base_hp = 100 + (habit_frequency * 20)<br>
+  Max HP capped at 300. Sealed enemies can return weaker (max_hp * 0.6)
+</div>
+</div>
+
+<div class="section" style="margin-top: 20px;">
+<h3>Battle Mechanics (V0.1)</h3>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 220px; background: #e8f5e9; border-radius: 10px; padding: 12px; font-size: 12px; line-height: 1.6;">
+    <b style="color: #2e7d32;">✅ User deals damage:</b><br>
+    Complete replacement action → 15 HP<br>
+    Resist habit once → 10 HP<br>
+    Linked pomodoro → 20 HP<br>
+    Recommended training → 12 HP<br>
+    3-day streak of reduced frequency → 25 HP<br>
+    <i style="color: #888;">XP + Battle Energy earned per action</i>
+  </div>
+  <div style="flex: 1; min-width: 220px; background: #ffebee; border-radius: 10px; padding: 12px; font-size: 12px; line-height: 1.6;">
+    <b style="color: #c62828;">⚠️ Enemy fights back:</b><br>
+    User relapses → enemy recovers 20% max HP<br>
+    User ignores 3+ reminders → enemy +10 attack<br>
+    User inactive 3+ days → enemy enters "lurking" (half damage on return)<br>
+    <i style="color: #888;">Relapse logged with trigger reason</i>
+  </div>
+  <div style="flex: 1; min-width: 220px; background: #fff8e1; border-radius: 10px; padding: 12px; font-size: 12px; line-height: 1.6;">
+    <b style="color: #f57f17;">🏆 Victory & Relapse:</b><br>
+    HP = 0 → Sealed state<br>
+    Sealed enemy: visible but inactive<br>
+    3+ relapses in 14 days → enemy returns at 60% HP<br>
+    Battle record shows full history<br>
+    <i style="color: #888;">Sealing triggers growth_memorial theme</i>
+  </div>
+</div>
+</div>

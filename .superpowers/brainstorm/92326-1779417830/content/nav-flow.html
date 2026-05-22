@@ -1,0 +1,101 @@
+<h2>Navigation & Screen Flow</h2>
+<p class="subtitle">3 bottom tabs + onboarding wizard + detail screens</p>
+
+<div class="mockup">
+  <div class="mockup-header">App Navigation Structure</div>
+  <div class="mockup-body" style="padding: 20px; font-size: 13px; line-height: 1.6;">
+    <div style="background: #1a1a2e; border-radius: 12px; padding: 16px; color: #e0e0e0; margin-bottom: 16px;">
+      <div style="color: #82b1ff; font-weight: 600; margin-bottom: 8px;">Onboarding (first launch only)</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <span style="background: #16213e; padding: 4px 10px; border-radius: 6px;">Welcome</span>
+        <span style="color: #666;">→</span>
+        <span style="background: #16213e; padding: 4px 10px; border-radius: 6px;">Goal Pick</span>
+        <span style="color: #666;">→</span>
+        <span style="background: #16213e; padding: 4px 10px; border-radius: 6px;">Growth Space</span>
+        <span style="color: #666;">→</span>
+        <span style="background: #16213e; padding: 4px 10px; border-radius: 6px;">AI Personality</span>
+        <span style="color: #666;">→</span>
+        <span style="background: #16213e; padding: 4px 10px; border-radius: 6px;">AI Config</span>
+        <span style="color: #666;">→</span>
+        <span style="background: #16213e; padding: 4px 10px; border-radius: 6px;">First Enemy</span>
+      </div>
+    </div>
+
+    <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+      <div style="flex: 1; background: #f0f7ff; border-radius: 12px; padding: 12px; border: 2px solid #82b1ff;">
+        <div style="color: #1565c0; font-weight: 600; margin-bottom: 6px; text-align: center;">🏠 Home</div>
+        <div style="font-size: 11px; color: #666; line-height: 1.5;">
+          • Level + XP bar<br>
+          • Today's status card<br>
+          • Recommended action<br>
+          • Active enemy card<br>
+          • AI insight card<br>
+          • Ability radar<br>
+          • Streak calendar<br>
+          <span style="color: #999; font-style: italic;">→ Settings (top-right)</span>
+        </div>
+      </div>
+      <div style="flex: 1; background: #f0fff0; border-radius: 12px; padding: 12px; border: 2px solid #66bb6a;">
+        <div style="color: #2e7d32; font-weight: 600; margin-bottom: 6px; text-align: center;">⚡ Growth</div>
+        <div style="font-size: 11px; color: #666; line-height: 1.5;">
+          <b>Internal tabs:</b><br>
+          <span style="background: #e8f5e9; padding: 2px 6px; border-radius: 4px;">Training</span>
+          <span style="background: #fce4ec; padding: 2px 6px; border-radius: 4px;">Battle</span>
+          <span style="background: #fff3e0; padding: 2px 6px; border-radius: 4px;">Focus</span><br><br>
+          Training:<br>
+          • Game list → Game screen<br>
+          • Quick start<br><br>
+          Battle:<br>
+          • Enemy list → Enemy detail<br>
+          • Create enemy<br><br>
+          Focus:<br>
+          • Pomodoro timer<br>
+          • Focus history
+        </div>
+      </div>
+      <div style="flex: 1; background: #faf0ff; border-radius: 12px; padding: 12px; border: 2px solid #ab47bc;">
+        <div style="color: #6a1b9a; font-weight: 600; margin-bottom: 6px; text-align: center;">📝 Summary</div>
+        <div style="font-size: 11px; color: #666; line-height: 1.5;">
+          • Daily AI summary<br>
+          • Growth stats & trends<br>
+          • Ability change chart<br>
+          • Enemy battle summary<br>
+          • Next stage plan
+        </div>
+      </div>
+    </div>
+
+    <div style="background: #fff8e1; border-radius: 12px; padding: 12px; border: 1px solid #ffc107;">
+      <div style="color: #f57f17; font-weight: 600; margin-bottom: 4px;">Settings (from Home top-right)</div>
+      <div style="font-size: 11px; color: #666;">
+        AI Config • Personality • Privacy • Data Export/Import • Theme Style • Animation Intensity
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top: 20px;">Growth Tab Internal Navigation</h3>
+<div class="mockup">
+  <div class="mockup-header">3 sub-tabs with segmented control</div>
+  <div class="mockup-body" style="padding: 20px; display: flex; gap: 16px; align-items: flex-start;">
+    <div style="flex: 1;">
+      <div style="display: flex; border-radius: 8px; overflow: hidden; border: 1px solid #ddd; margin-bottom: 12px;">
+        <div style="flex: 1; padding: 8px; text-align: center; background: #4caf50; color: white; font-weight: 600; font-size: 12px;">🧠 Training</div>
+        <div style="flex: 1; padding: 8px; text-align: center; background: #f5f5f5; font-size: 12px;">⚔️ Battle</div>
+        <div style="flex: 1; padding: 8px; text-align: center; background: #f5f5f5; font-size: 12px;">⏱️ Focus</div>
+      </div>
+      <div style="font-size: 12px; color: #666; line-height: 1.6;">
+        Swipe between sub-tabs<br>
+        or tap segmented control<br>
+        Same-level navigation, no nesting
+      </div>
+    </div>
+    <div style="flex: 1; font-size: 12px; color: #444; line-height: 1.7;">
+      <b>Screen stack per sub-tab:</b><br>
+      Training: List → Game<br>
+      Battle: List → Detail / Create<br>
+      Focus: Timer / History<br><br>
+      <b>Back within sub-tab</b> only — switching sub-tabs resets to list level
+    </div>
+  </div>
+</div>

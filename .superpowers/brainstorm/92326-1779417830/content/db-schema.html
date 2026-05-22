@@ -1,0 +1,227 @@
+<h2>Database Schema — V1.0 Full Design</h2>
+<p class="subtitle">All tables designed upfront, UI implements per version</p>
+
+<div class="section">
+<h3>Core Tables (V0.1)</h3>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 200px; background: #e3f2fd; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #1565c0;">user_profile</b><br>
+    id TEXT PK<br>
+    nickname TEXT<br>
+    created_at INTEGER<br>
+    level INTEGER<br>
+    xp INTEGER<br>
+    growth_points INTEGER<br>
+    focus_coins INTEGER<br>
+    battle_energy INTEGER<br>
+    onboarding_completed INTEGER<br>
+    selected_goals TEXT (JSON)<br>
+    selected_space TEXT
+  </div>
+  <div style="flex: 1; min-width: 200px; background: #e8f5e9; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #2e7d32;">ability_stats</b><br>
+    id TEXT PK<br>
+    user_id TEXT FK<br>
+    agility INTEGER<br>
+    memory INTEGER<br>
+    focus INTEGER<br>
+    self_control INTEGER<br>
+    reflection INTEGER<br>
+    updated_at INTEGER
+  </div>
+  <div style="flex: 1; min-width: 200px; background: #fce4ec; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #c62828;">habit_enemy</b><br>
+    id TEXT PK<br>
+    user_id TEXT FK<br>
+    name TEXT<br>
+    habit_type TEXT<br>
+    description TEXT<br>
+    trigger_scene TEXT<br>
+    common_causes TEXT (JSON)<br>
+    hp INTEGER<br>
+    max_hp INTEGER<br>
+    attack_power INTEGER<br>
+    weakness TEXT (JSON)<br>
+    replacement_actions TEXT (JSON)<br>
+    status TEXT<br>
+    phase TEXT<br>
+    sealed_at INTEGER<br>
+    created_at INTEGER<br>
+    updated_at INTEGER
+  </div>
+</div>
+</div>
+
+<div class="section" style="margin-top: 16px;">
+<h3>Activity Tables (V0.1)</h3>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 200px; background: #fff3e0; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #e65100;">training_session</b><br>
+    id TEXT PK<br>
+    user_id TEXT FK<br>
+    type TEXT<br>
+    difficulty INTEGER<br>
+    score INTEGER<br>
+    accuracy REAL<br>
+    reaction_time_ms INTEGER<br>
+    duration_seconds INTEGER<br>
+    xp_earned INTEGER<br>
+    created_at INTEGER
+  </div>
+  <div style="flex: 1; min-width: 200px; background: #f3e5f5; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #7b1fa2;">pomodoro_session</b><br>
+    id TEXT PK<br>
+    user_id TEXT FK<br>
+    task_title TEXT<br>
+    planned_minutes INTEGER<br>
+    actual_minutes INTEGER<br>
+    status TEXT<br>
+    linked_enemy_id TEXT FK<br>
+    xp_earned INTEGER<br>
+    created_at INTEGER<br>
+    completed_at INTEGER
+  </div>
+  <div style="flex: 1; min-width: 200px; background: #efebe9; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #4e342e;">battle_record</b><br>
+    id TEXT PK<br>
+    user_id TEXT FK<br>
+    enemy_id TEXT FK<br>
+    action_type TEXT<br>
+    damage INTEGER<br>
+    trigger_reason TEXT<br>
+    xp_earned INTEGER<br>
+    ai_feedback TEXT<br>
+    created_at INTEGER
+  </div>
+</div>
+</div>
+
+<div class="section" style="margin-top: 16px;">
+<h3>AI & Adaptive Tables (V0.2+)</h3>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 200px; background: #e0f2f1; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #00695c;">ai_config</b><br>
+    id TEXT PK<br>
+    user_id TEXT FK<br>
+    base_url TEXT<br>
+    api_key TEXT<br>
+    model_name TEXT<br>
+    temperature REAL<br>
+    max_tokens INTEGER<br>
+    stream_enabled INTEGER<br>
+    proxy_url TEXT<br>
+    is_configured INTEGER<br>
+    created_at INTEGER<br>
+    updated_at INTEGER
+  </div>
+  <div style="flex: 1; min-width: 200px; background: #e8eaf6; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #283593;">ai_companion_profile</b><br>
+    id TEXT PK<br>
+    user_id TEXT FK<br>
+    personality TEXT<br>
+    tone_intensity INTEGER<br>
+    proactive_reminder_level INTEGER<br>
+    enable_adaptive_layout INTEGER<br>
+    enable_training_explanation INTEGER<br>
+    created_at INTEGER<br>
+    updated_at INTEGER
+  </div>
+  <div style="flex: 1; min-width: 200px; background: #fce4ec; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #880e4f;">ai_summary</b><br>
+    id TEXT PK<br>
+    user_id TEXT FK<br>
+    type TEXT (daily/monthly/yearly)<br>
+    title TEXT<br>
+    content TEXT<br>
+    structured_insights TEXT (JSON)<br>
+    personality_used TEXT<br>
+    generated_by TEXT (ai/rule)<br>
+    created_at INTEGER
+  </div>
+</div>
+</div>
+
+<div class="section" style="margin-top: 16px;">
+<h3>UI & Theme Tables (V0.1)</h3>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 200px; background: #f1f8e9; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #33691e;">adaptive_ui_state</b><br>
+    id TEXT PK<br>
+    page TEXT<br>
+    layout_style TEXT<br>
+    component_order TEXT (JSON)<br>
+    primary_message TEXT<br>
+    primary_action TEXT (JSON)<br>
+    reason TEXT<br>
+    generated_by TEXT (ai/rule)<br>
+    created_at INTEGER
+  </div>
+  <div style="flex: 1; min-width: 200px; background: #fff8e1; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #f57f17;">page_interaction_event</b><br>
+    id TEXT PK<br>
+    page TEXT<br>
+    component_id TEXT<br>
+    action TEXT<br>
+    duration_millis INTEGER<br>
+    created_at INTEGER
+  </div>
+  <div style="flex: 1; min-width: 200px; background: #e1f5fe; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #0277bd;">living_theme_state</b><br>
+    id TEXT PK<br>
+    user_id TEXT FK<br>
+    base_space TEXT<br>
+    growth_stage INTEGER<br>
+    energy_state TEXT<br>
+    focus_rhythm TEXT<br>
+    battle_mood TEXT<br>
+    reflection_depth INTEGER<br>
+    active_style TEXT<br>
+    animation_intensity INTEGER<br>
+    updated_at INTEGER
+  </div>
+</div>
+</div>
+
+<div class="section" style="margin-top: 16px;">
+<h3>Achievement & Reminder Tables (V0.3+)</h3>
+<div style="display: flex; gap: 12px; flex-wrap: wrap;">
+  <div style="flex: 1; min-width: 200px; background: #fbe9e7; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #bf360c;">achievement</b><br>
+    id TEXT PK<br>
+    user_id TEXT FK<br>
+    type TEXT<br>
+    title TEXT<br>
+    description TEXT<br>
+    unlocked_at INTEGER
+  </div>
+  <div style="flex: 1; min-width: 200px; background: #e0f7fa; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #006064;">habit_reminder</b><br>
+    id TEXT PK<br>
+    user_id TEXT FK<br>
+    enemy_id TEXT FK<br>
+    reminder_type TEXT<br>
+    trigger_time TEXT<br>
+    trigger_scene TEXT<br>
+    message TEXT<br>
+    is_active INTEGER<br>
+    created_at INTEGER
+  </div>
+  <div style="flex: 1; min-width: 200px; background: #f9fbe7; border-radius: 10px; padding: 12px; font-size: 11px; line-height: 1.6;">
+    <b style="color: #827717;">growth_memory_artifact</b><br>
+    id TEXT PK<br>
+    user_id TEXT FK<br>
+    type TEXT<br>
+    title TEXT<br>
+    description TEXT<br>
+    source_event_id TEXT<br>
+    visual_token TEXT<br>
+    created_at INTEGER
+  </div>
+</div>
+</div>
+
+<div style="margin-top: 16px; padding: 12px; background: #f5f5f5; border-radius: 10px; font-size: 12px; color: #666; line-height: 1.6;">
+  <b>Total: 13 tables</b> — All created in V0.1. UI uses tables incrementally per version.<br>
+  JSON fields store arrays/objects (weakness list, replacement actions, component order, etc.)<br>
+  All timestamps are epoch millis (INTEGER). All IDs are UUID strings.
+</div>
