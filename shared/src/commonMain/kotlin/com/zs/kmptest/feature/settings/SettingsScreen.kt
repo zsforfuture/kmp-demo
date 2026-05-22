@@ -16,6 +16,8 @@ import com.zs.kmptest.model.ai.AiCompanionProfile
 import com.zs.kmptest.model.ai.CompanionPersonality
 import com.zs.kmptest.model.theme.ThemeStyle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlin.reflect.KClass
+import androidx.lifecycle.viewmodel.CreationExtras
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -26,7 +28,7 @@ fun SettingsScreen(
 ) {
     val viewModel: SettingsViewModel = viewModel(
         factory = object : androidx.lifecycle.ViewModelProvider.Factory {
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T {
                 @Suppress("UNCHECKED_CAST")
                 return SettingsViewModel(db) as T
             }

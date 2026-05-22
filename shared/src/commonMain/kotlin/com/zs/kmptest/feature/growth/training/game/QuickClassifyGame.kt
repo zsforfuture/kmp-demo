@@ -52,7 +52,7 @@ fun QuickClassifyGame(
     var totalAttempts by remember { mutableIntStateOf(0) }
     var totalReactionMs by remember { mutableIntStateOf(0) }
     var remainingSeconds by remember { mutableIntStateOf(totalSeconds) }
-    var itemShownAt by remember { mutableLongStateOf(kotlinx.datetime.Clock.System.now().toEpochMilliseconds()) }
+    var itemShownAt by remember { mutableLongStateOf(kotlin.time.Clock.System.now().toEpochMilliseconds()) }
     var feedback by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
@@ -133,7 +133,7 @@ fun QuickClassifyGame(
                 Button(
                     onClick = {
                         if (feedback != null) return@Button
-                        val now = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
+                        val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
                         val reactionMs = (now - itemShownAt).toInt()
                         totalAttempts++
                         totalReactionMs += reactionMs
@@ -147,7 +147,7 @@ fun QuickClassifyGame(
 
                         // Next item
                         currentItem = filteredItems.random()
-                        itemShownAt = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
+                        itemShownAt = kotlin.time.Clock.System.now().toEpochMilliseconds()
                     },
                     modifier = Modifier.fillMaxWidth().height(56.dp)
                 ) {

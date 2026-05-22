@@ -13,10 +13,12 @@ import com.zs.kmptest.database.AppDatabase
 import com.zs.kmptest.model.ai.AiSummary
 import com.zs.kmptest.model.user.AbilityStats
 import com.zs.kmptest.model.user.UserProfile
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlin.reflect.KClass
+import androidx.lifecycle.viewmodel.CreationExtras
 
 @Composable
 fun SummaryScreen(
@@ -26,7 +28,7 @@ fun SummaryScreen(
 ) {
     val viewModel: SummaryViewModel = if (db != null) viewModel(
         factory = object : androidx.lifecycle.ViewModelProvider.Factory {
-            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T {
                 @Suppress("UNCHECKED_CAST")
                 return SummaryViewModel(db) as T
             }

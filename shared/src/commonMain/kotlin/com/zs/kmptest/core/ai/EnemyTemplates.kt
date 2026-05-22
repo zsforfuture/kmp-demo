@@ -3,7 +3,7 @@ package com.zs.kmptest.core.ai
 import com.zs.kmptest.model.enemy.HabitEnemy
 import com.zs.kmptest.model.enemy.EnemyStatus
 import com.zs.kmptest.core.util.generateId
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 
 object EnemyTemplates {
 

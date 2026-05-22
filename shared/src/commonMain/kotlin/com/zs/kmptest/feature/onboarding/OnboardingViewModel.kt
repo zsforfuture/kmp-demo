@@ -21,7 +21,7 @@ import com.zs.kmptest.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 
 data class OnboardingState(
     val step: Int = 0,

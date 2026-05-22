@@ -72,7 +72,7 @@ class SummaryViewModel(private val db: AppDatabase) : ViewModel() {
                                     content = p["content"] ?: "",
                                     personalityUsed = personality.key,
                                     generatedBy = "ai",
-                                    createdAt = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
+                                    createdAt = kotlin.time.Clock.System.now().toEpochMilliseconds()
                                 )
                             }
                         },

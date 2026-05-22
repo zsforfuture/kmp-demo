@@ -19,6 +19,8 @@ import com.zs.kmptest.model.training.TrainingType
 import com.zs.kmptest.repository.EnemyRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlin.reflect.KClass
+import androidx.lifecycle.viewmodel.CreationExtras
 
 private enum class GrowthTab(val label: String) {
     TRAINING("训练"),
@@ -62,7 +64,7 @@ fun GrowthScreen(
                     if (type != null && db != null) {
                         val gameViewModel: GameViewModel = viewModel(
                             factory = object : androidx.lifecycle.ViewModelProvider.Factory {
-                                override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                                override fun <T : androidx.lifecycle.ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T {
                                     @Suppress("UNCHECKED_CAST")
                                     return GameViewModel(db, userId) as T
                                 }
@@ -300,7 +302,7 @@ private fun FocusTab() {
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = String.format("%02d:%02d", minutes, seconds),
+                text = "${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}",
                 style = MaterialTheme.typography.headlineLarge
             )
         }

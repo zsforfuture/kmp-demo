@@ -11,7 +11,7 @@ import com.zs.kmptest.model.theme.ThemeStyle
 import com.zs.kmptest.repository.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 
 class SettingsViewModel(private val db: AppDatabase) : ViewModel() {
     private val aiRepo = AiRepository(db)

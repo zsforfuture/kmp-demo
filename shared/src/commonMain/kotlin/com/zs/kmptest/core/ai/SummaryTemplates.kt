@@ -4,7 +4,7 @@ import com.zs.kmptest.model.ai.AiSummary
 import com.zs.kmptest.model.ai.CompanionPersonality
 import com.zs.kmptest.model.ai.SummaryType
 import com.zs.kmptest.core.util.generateId
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 
 object SummaryTemplates {
 

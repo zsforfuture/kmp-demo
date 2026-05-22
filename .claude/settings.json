@@ -26,13 +26,40 @@
       "Bash(grep -r \"WindowInsetsSides\\\\|WindowInsets.Side\" /Users/zs/Desktop/project/app-test/shared/build/generated/ 2>/dev/null | head -3; find /Users/zs/.gradle/caches -path \"*/compose/foundation/layout/*WindowInsets*\" -name \"*.kt\" 2>/dev/null | head -3)",
       "Read(//Users/zs/.gradle/caches/**)",
       "Read(//Users/zs/.claude/plugins/cache/claude-plugins-official/superpowers/5.1.0/skills/brainstorming/**)",
-      "Bash(/Users/zs/.claude/plugins/cache/claude-plugins-official/superpowers/5.1.0/skills/brainstorming/scripts/start-server.sh --project-dir /Users/zs/Desktop/project/app-test)"
+      "Bash(/Users/zs/.claude/plugins/cache/claude-plugins-official/superpowers/5.1.0/skills/brainstorming/scripts/start-server.sh --project-dir /Users/zs/Desktop/project/app-test)",
+      "Bash(./gradlew :shared:testAndroidHostTest --tests \"com.zs.kmptest.usecase.*\")",
+      "Bash(./gradlew tasks *)",
+      "Bash(./gradlew :shared:iosSimulatorArm64Test --tests \"com.zs.kmptest.usecase.*\")",
+      "Bash(mkdir -p /tmp/noma_sq_backup)",
+      "Bash(cp /Users/zs/Desktop/project/app-test/shared/src/commonMain/sqldelight/com/zs/kmptest/database/Noma.sq /tmp/noma_sq_backup/)",
+      "Bash(./gradlew clean *)",
+      "Bash(./gradlew :shared:testAndroidHostTest --tests \"com.zs.kmptest.usecase.*\" --info)",
+      "Bash(./gradlew :shared:tasks --group compilation)",
+      "Bash(git -C /Users/zs/Desktop/project/app-test status)",
+      "Bash(git -C /Users/zs/Desktop/project/app-test log --oneline -5)",
+      "Bash(git -C /Users/zs/Desktop/project/app-test add shared/src/commonMain/kotlin/com/zs/kmptest/core/ai/PromptTemplates.kt shared/src/commonMain/kotlin/com/zs/kmptest/core/ai/LlmClient.kt shared/src/commonMain/kotlin/com/zs/kmptest/core/ai/ResponseParser.kt shared/src/commonMain/kotlin/com/zs/kmptest/core/ai/SafetyFilter.kt shared/src/commonMain/kotlin/com/zs/kmptest/core/ai/AiAgent.kt shared/src/commonMain/kotlin/com/zs/kmptest/core/ai/EnemyTemplates.kt shared/src/commonMain/kotlin/com/zs/kmptest/core/ai/SummaryTemplates.kt)",
+      "Bash(git -C /Users/zs/Desktop/project/app-test commit -m ' *)",
+      "Bash(./gradlew :shared:cleanGenerateCommonMainSharedDatabaseInterface :shared:generateCommonMainSharedDatabaseInterface)",
+      "Bash(jar tf *)",
+      "Bash(javap -p /Users/zs/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-datetime-jvm/0.6.2/f177b43ce53f69151797206ce762b36199692474/kotlinx-datetime-jvm-0.6.2.jar)",
+      "Bash(jar xf *)",
+      "Bash(javap -p kotlinx/datetime/InstantKt.class)",
+      "Bash(javap -p kotlinx/datetime/Instant.class)",
+      "Bash(cd /tmp && jar xf /Users/zs/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-datetime-jvm/0.6.2/f177b43ce53f69151797206ce762b36199692474/kotlinx-datetime-jvm-0.6.2.jar kotlinx/datetime/Instant.class && javap -p kotlinx/datetime/Instant.class)",
+      "Read(//private/tmp/**)",
+      "Bash(javap -p kotlinx/datetime/TimeZoneKt.class)",
+      "Bash(rm -rf /tmp/kotlinx/ kotlinx/ 2>/dev/null; ls /Users/zs/Desktop/project/app-test/kotlinx/ 2>/dev/null && echo \"kotlinx dir exists\" || echo \"no kotlinx dir\")",
+      "mcp__zai-mcp-server__extract_text_from_screenshot",
+      "Bash(./gradlew :shared:compileKotlinIosSimulatorArm64)",
+      "Bash(./gradlew :androidApp:assembleDebug :shared:compileKotlinIosSimulatorArm64 :shared:testAndroidHostTest)",
+      "Bash(./gradlew :shared:compileAndroidMain)"
     ],
     "additionalDirectories": [
       "/Users/zs/Desktop/project/app-test/.claude/skills",
       "/Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace",
       "/Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/with_skill",
-      "/Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/without_skill"
+      "/Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/without_skill",
+      "/private/tmp/kotlinx"
     ]
   }
 }

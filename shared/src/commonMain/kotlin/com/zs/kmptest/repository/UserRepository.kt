@@ -54,7 +54,7 @@ class UserRepository(private val db: AppDatabase) {
 
     fun createDefaultUser(nickname: String): UserProfile {
         val id = generateId()
-        val now = kotlinx.datetime.Clock.System.now().toEpochMilliseconds()
+        val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
         val profile = UserProfile(id = id, nickname = nickname, createdAt = now)
         saveUserProfile(profile)
         val stats = AbilityStats(id = generateId(), userId = id, updatedAt = now)
