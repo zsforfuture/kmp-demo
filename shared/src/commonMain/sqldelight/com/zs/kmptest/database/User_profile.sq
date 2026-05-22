@@ -15,6 +15,9 @@ CREATE TABLE user_profile (
 selectUserProfile:
 SELECT * FROM user_profile WHERE id = ?;
 
+selectFirstUserProfile:
+SELECT * FROM user_profile LIMIT 1;
+
 insertUserProfile:
 INSERT OR REPLACE INTO user_profile(id, nickname, created_at, level, xp, growth_points, focus_coins, battle_energy, onboarding_completed, selected_goals, selected_space)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);

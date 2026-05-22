@@ -1,16 +1,311 @@
 package com.zs.kmptest.feature.growth
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.zs.kmptest.model.enemy.EnemyStatus
+import com.zs.kmptest.model.enemy.HabitEnemy
+import com.zs.kmptest.model.training.TrainingType
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
+private enum class GrowthTab(val label: String) {
+    TRAINING("训练"),
+    BATTLE("战斗"),
+    FOCUS("专注")
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GrowthScreen(modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("成长", style = MaterialTheme.typography.headlineMedium)
+    var selectedTab by remember { mutableIntStateOf(0) }
+    val tabs = GrowthTab.entries
+
+    Column(modifier = modifier.fillMaxSize()) {
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            tabs.forEachIndexed { index, tab ->
+                SegmentedButton(
+                    selected = index == selectedTab,
+                    onClick = { selectedTab = index },
+                    shape = SegmentedButtonDefaults.itemShape(index, tabs.size)
+                ) {
+                    Text(tab.label)
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            when (selectedTab) {
+                0 -> TrainingTab()
+                1 -> BattleTab()
+                2 -> FocusTab()
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrainingTab() {
+    val trainingInfo = listOf(
+        Triple(TrainingType.QUICK_CLASSIFY, "快速判断刺激类别", "通过快速分类训练反应速度"),
+        Triple(TrainingType.NUMBER_ECHO, "记忆并复现数字序列", "通过数字回声训练工作记忆"),
+        Triple(TrainingType.DISTRACTION_FILTER, "在干扰中保持专注", "通过干扰过滤训练注意力控制")
+    )
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(vertical = 8.dp)
+    ) {
+        items(trainingInfo) { (type, principle, description) ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(type.label, style = MaterialTheme.typography.titleMedium)
+                        AssistChip(
+                            onClick = { },
+                            label = { Text(type.targetAbility) }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(principle, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(onClick = { }, modifier = Modifier.align(Alignment.End)) {
+                        Text("开始")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BattleTab() {
+    // Placeholder enemies for UI — in real app, load from ViewModel/DB
+    val placeholderEnemies = remember {
+        listOf(
+            HabitEnemy(
+                id = "1", userId = "u1", name = "拖延领主",
+                habitType = "procrastination",
+                description = "它让你觉得'再等5分钟'是安全的",
+                hp = 180, maxHp = 220, attackPower = 10,
+                weakness = listOf("5分钟启动法", "拆解成最小步骤"),
+                status = EnemyStatus.ACTIVE,
+                createdAt = 0L, updatedAt = 0L
+            ),
+            HabitEnemy(
+                id = "2", userId = "u1", name = "深夜短视频魅影",
+                habitType = "late_night_video",
+                description = "它在你疲惫时出现，用无限下滑偷走睡眠",
+                hp = 100, maxHp = 200, attackPower = 10,
+                weakness = listOf("提前30分钟放下手机", "完成3分钟呼吸"),
+                status = EnemyStatus.ACTIVE,
+                createdAt = 0L, updatedAt = 0L
+            )
+        )
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(vertical = 8.dp)
+        ) {
+            items(placeholderEnemies) { enemy ->
+                EnemyCard(enemy)
+            }
+        }
+
+        FloatingActionButton(
+            onClick = { },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+        ) {
+            Text("+")
+        }
+    }
+}
+
+@Composable
+private fun EnemyCard(enemy: HabitEnemy) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    enemy.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                AssistChip(
+                    onClick = { },
+                    label = { Text(enemy.status.key) }
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            val hpRatio = if (enemy.maxHp > 0) enemy.hp.toFloat() / enemy.maxHp else 0f
+            LinearProgressIndicator(
+                progress = { hpRatio },
+                modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.small),
+                color = MaterialTheme.colorScheme.error
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                "HP: ${enemy.hp} / ${enemy.maxHp}",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                "弱点: " + enemy.weakness.take(2).joinToString(", "),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.secondary
+            )
+        }
+    }
+}
+
+@Composable
+private fun FocusTab() {
+    var taskTitle by remember { mutableStateOf("") }
+    var selectedDuration by remember { mutableIntStateOf(25) }
+    var remainingSeconds by remember { mutableIntStateOf(25 * 60) }
+    var isRunning by remember { mutableStateOf(false) }
+    var isPaused by remember { mutableStateOf(false) }
+
+    val durations = listOf(15, 25, 45, 60)
+
+    LaunchedEffect(isRunning, isPaused) {
+        if (isRunning && !isPaused) {
+            while (isActive && remainingSeconds > 0) {
+                delay(1000)
+                remainingSeconds--
+            }
+            if (remainingSeconds == 0) {
+                isRunning = false
+                isPaused = false
+            }
+        }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = taskTitle,
+            onValueChange = { taskTitle = it },
+            label = { Text("任务标题") },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text("选择时长（分钟）", style = MaterialTheme.typography.labelMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            durations.forEach { duration ->
+                FilterChip(
+                    selected = selectedDuration == duration,
+                    onClick = {
+                        if (!isRunning) {
+                            selectedDuration = duration
+                            remainingSeconds = duration * 60
+                        }
+                    },
+                    label = { Text("$duration") }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        // Circular countdown display
+        val minutes = remainingSeconds / 60
+        val seconds = remainingSeconds % 60
+        val progress = if (selectedDuration > 0) {
+            remainingSeconds.toFloat() / (selectedDuration * 60)
+        } else 1f
+
+        Box(contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.size(200.dp),
+                strokeWidth = 8.dp,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = String.format("%02d:%02d", minutes, seconds),
+                style = MaterialTheme.typography.headlineLarge
+            )
+        }
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            if (!isRunning) {
+                Button(onClick = {
+                    remainingSeconds = selectedDuration * 60
+                    isRunning = true
+                    isPaused = false
+                }) {
+                    Text("开始")
+                }
+            } else {
+                Button(onClick = {
+                    isPaused = !isPaused
+                }) {
+                    Text(if (isPaused) "继续" else "暂停")
+                }
+                OutlinedButton(onClick = {
+                    isRunning = false
+                    isPaused = false
+                    remainingSeconds = selectedDuration * 60
+                }) {
+                    Text("停止")
+                }
+            }
+        }
     }
 }

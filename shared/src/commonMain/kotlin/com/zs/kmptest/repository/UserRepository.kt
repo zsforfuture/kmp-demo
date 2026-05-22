@@ -22,6 +22,11 @@ class UserRepository(private val db: AppDatabase) {
             .asFlow().mapToOneOrNull(Dispatchers.IO)
             .map { it?.toDomain() }
 
+    fun getFirstUserProfile(): Flow<UserProfile?> =
+        db.userProfileQueries.selectFirstUserProfile()
+            .asFlow().mapToOneOrNull(Dispatchers.IO)
+            .map { it?.toDomain() }
+
     fun saveUserProfile(profile: UserProfile) {
         db.userProfileQueries.insertUserProfile(
             profile.id, profile.nickname, profile.createdAt,

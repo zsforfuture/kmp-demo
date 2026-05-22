@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.zs.kmptest.database.AppDatabase
 import com.zs.kmptest.feature.growth.GrowthScreen
 import com.zs.kmptest.feature.home.HomeScreen
 import com.zs.kmptest.feature.summary.SummaryScreen
@@ -31,6 +32,8 @@ import kmptest.shared.generated.resources.ic_settings
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
+    db: AppDatabase,
+    userId: String? = null,
     onAiConfigClick: () -> Unit = {}
 ) {
     var selectedIndex by remember { mutableIntStateOf(0) }
@@ -77,7 +80,7 @@ fun MainScreen(
                 .fillMaxSize()
         ) {
             when (selectedIndex) {
-                0 -> HomeScreen()
+                0 -> HomeScreen(db = db, userId = userId)
                 1 -> GrowthScreen()
                 2 -> SummaryScreen()
             }
