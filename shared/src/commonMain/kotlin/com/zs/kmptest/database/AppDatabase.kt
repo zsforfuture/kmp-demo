@@ -1,29 +1,22 @@
 package com.zs.kmptest.database
 
-import app.cash.sqldelight.coroutines.asFlow
-import app.cash.sqldelight.coroutines.mapToList
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
-import kotlinx.coroutines.flow.Flow
-
 class AppDatabase {
     private val driver = createDatabaseDriver()
-    private val database = SharedDatabase(driver)
+    val database = SharedDatabase(driver)
 
-    val exampleQueries = database.exampleQueries
-
-    fun getAllExamples(): Flow<List<Example>> =
-        exampleQueries.selectAll().asFlow().mapToList(Dispatchers.IO)
-
-    fun insertExample(id: Long, name: String, description: String) {
-        exampleQueries.insert(id, name, description)
-    }
-
-    fun deleteExampleById(id: Long) {
-        exampleQueries.deleteById(id)
-    }
-
-    fun deleteAllExamples() {
-        exampleQueries.deleteAll()
-    }
+    val userProfileQueries = database.user_profileQueries
+    val abilityStatsQueries = database.ability_statsQueries
+    val habitEnemyQueries = database.habit_enemyQueries
+    val trainingSessionQueries = database.training_sessionQueries
+    val pomodoroSessionQueries = database.pomodoro_sessionQueries
+    val battleRecordQueries = database.battle_recordQueries
+    val aiConfigQueries = database.ai_configQueries
+    val companionProfileQueries = database.ai_companion_profileQueries
+    val aiSummaryQueries = database.ai_summaryQueries
+    val adaptiveUiStateQueries = database.adaptive_ui_stateQueries
+    val interactionEventQueries = database.page_interaction_eventQueries
+    val themeStateQueries = database.living_theme_stateQueries
+    val achievementQueries = database.achievementQueries
+    val reminderQueries = database.habit_reminderQueries
+    val memoryArtifactQueries = database.growth_memory_artifactQueries
 }

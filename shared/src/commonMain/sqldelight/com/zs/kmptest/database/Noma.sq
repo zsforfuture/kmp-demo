@@ -1,0 +1,321 @@
+CREATE TABLE user_profile (
+    id TEXT NOT NULL PRIMARY KEY,
+    nickname TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    level INTEGER NOT NULL DEFAULT 1,
+    xp INTEGER NOT NULL DEFAULT 0,
+    growth_points INTEGER NOT NULL DEFAULT 0,
+    focus_coins INTEGER NOT NULL DEFAULT 0,
+    battle_energy INTEGER NOT NULL DEFAULT 0,
+    onboarding_completed INTEGER NOT NULL DEFAULT 0,
+    selected_goals TEXT NOT NULL DEFAULT '[]',
+    selected_space TEXT NOT NULL DEFAULT 'garden'
+);
+
+CREATE TABLE ability_stats (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    agility INTEGER NOT NULL DEFAULT 0,
+    memory INTEGER NOT NULL DEFAULT 0,
+    focus INTEGER NOT NULL DEFAULT 0,
+    self_control INTEGER NOT NULL DEFAULT 0,
+    reflection INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE habit_enemy (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    habit_type TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    trigger_scene TEXT NOT NULL DEFAULT '',
+    common_causes TEXT NOT NULL DEFAULT '[]',
+    hp INTEGER NOT NULL,
+    max_hp INTEGER NOT NULL,
+    attack_power INTEGER NOT NULL DEFAULT 10,
+    weakness TEXT NOT NULL DEFAULT '[]',
+    replacement_actions TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'active',
+    phase TEXT NOT NULL DEFAULT '',
+    sealed_at INTEGER,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE TABLE training_session (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    type TEXT NOT NULL,
+    difficulty INTEGER NOT NULL DEFAULT 1,
+    score INTEGER NOT NULL DEFAULT 0,
+    accuracy REAL NOT NULL DEFAULT 0.0,
+    reaction_time_ms INTEGER NOT NULL DEFAULT 0,
+    duration_seconds INTEGER NOT NULL DEFAULT 0,
+    xp_earned INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE pomodoro_session (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    task_title TEXT NOT NULL,
+    planned_minutes INTEGER NOT NULL,
+    actual_minutes INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'running',
+    linked_enemy_id TEXT,
+    xp_earned INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    completed_at INTEGER
+);
+
+CREATE TABLE battle_record (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    enemy_id TEXT NOT NULL,
+    action_type TEXT NOT NULL,
+    damage INTEGER NOT NULL,
+    trigger_reason TEXT NOT NULL DEFAULT '',
+    xp_earned INTEGER NOT NULL DEFAULT 0,
+    ai_feedback TEXT,
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE ai_config (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    base_url TEXT NOT NULL DEFAULT '',
+    api_key TEXT NOT NULL DEFAULT '',
+    model_name TEXT NOT NULL DEFAULT '',
+    temperature REAL NOT NULL DEFAULT 0.7,
+    max_tokens INTEGER NOT NULL DEFAULT 2048,
+    stream_enabled INTEGER NOT NULL DEFAULT 0,
+    proxy_url TEXT,
+    is_configured INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE ai_companion_profile (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    personality TEXT NOT NULL DEFAULT 'gentle',
+    tone_intensity INTEGER NOT NULL DEFAULT 3,
+    proactive_reminder_level INTEGER NOT NULL DEFAULT 3,
+    enable_adaptive_layout INTEGER NOT NULL DEFAULT 1,
+    enable_training_explanation INTEGER NOT NULL DEFAULT 1,
+    created_at INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE ai_summary (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    type TEXT NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    content TEXT NOT NULL DEFAULT '',
+    structured_insights TEXT NOT NULL DEFAULT '{}',
+    personality_used TEXT NOT NULL DEFAULT '',
+    generated_by TEXT NOT NULL DEFAULT 'rule',
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE adaptive_ui_state (
+    id TEXT NOT NULL PRIMARY KEY,
+    page TEXT NOT NULL,
+    layout_style TEXT NOT NULL DEFAULT '',
+    component_order TEXT NOT NULL DEFAULT '[]',
+    primary_message TEXT NOT NULL DEFAULT '',
+    primary_action TEXT NOT NULL DEFAULT '{}',
+    reason TEXT NOT NULL DEFAULT '',
+    generated_by TEXT NOT NULL DEFAULT 'rule',
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE page_interaction_event (
+    id TEXT NOT NULL PRIMARY KEY,
+    page TEXT NOT NULL,
+    component_id TEXT NOT NULL,
+    action TEXT NOT NULL,
+    duration_millis INTEGER,
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE living_theme_state (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    base_space TEXT NOT NULL DEFAULT 'garden',
+    growth_stage INTEGER NOT NULL DEFAULT 1,
+    energy_state TEXT NOT NULL DEFAULT 'medium',
+    focus_rhythm TEXT NOT NULL DEFAULT 'inactive',
+    battle_mood TEXT NOT NULL DEFAULT 'none',
+    reflection_depth INTEGER NOT NULL DEFAULT 0,
+    active_style TEXT NOT NULL DEFAULT 'warm_organic',
+    active_theme_mode TEXT NOT NULL DEFAULT 'calm_focus',
+    animation_intensity INTEGER NOT NULL DEFAULT 2,
+    updated_at INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE achievement (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    unlocked_at INTEGER NOT NULL
+);
+
+CREATE TABLE habit_reminder (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    enemy_id TEXT NOT NULL,
+    reminder_type TEXT NOT NULL,
+    trigger_time TEXT,
+    trigger_scene TEXT,
+    message TEXT NOT NULL DEFAULT '',
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE growth_memory_artifact (
+    id TEXT NOT NULL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    source_event_id TEXT,
+    visual_token TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL
+);
+
+-- user_profile queries
+selectUserProfile:
+SELECT * FROM user_profile WHERE id = ?;
+
+insertUserProfile:
+INSERT OR REPLACE INTO user_profile(id, nickname, created_at, level, xp, growth_points, focus_coins, battle_energy, onboarding_completed, selected_goals, selected_space)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- ability_stats queries
+selectAbilityStatsByUserId:
+SELECT * FROM ability_stats WHERE user_id = ?;
+
+insertAbilityStats:
+INSERT OR REPLACE INTO ability_stats(id, user_id, agility, memory, focus, self_control, reflection, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+-- habit_enemy queries
+selectActiveEnemies:
+SELECT * FROM habit_enemy WHERE user_id = ? AND status = 'active' ORDER BY updated_at DESC;
+
+selectEnemyById:
+SELECT * FROM habit_enemy WHERE id = ?;
+
+insertEnemy:
+INSERT OR REPLACE INTO habit_enemy(id, user_id, name, habit_type, description, trigger_scene, common_causes, hp, max_hp, attack_power, weakness, replacement_actions, status, phase, sealed_at, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateEnemyHp:
+UPDATE habit_enemy SET hp = ?, status = ?, sealed_at = ?, updated_at = ? WHERE id = ?;
+
+-- training_session queries
+selectRecentTraining:
+SELECT * FROM training_session WHERE user_id = ? ORDER BY created_at DESC LIMIT 20;
+
+insertTrainingSession:
+INSERT OR REPLACE INTO training_session(id, user_id, type, difficulty, score, accuracy, reaction_time_ms, duration_seconds, xp_earned, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- pomodoro_session queries
+selectRecentPomodoros:
+SELECT * FROM pomodoro_session WHERE user_id = ? ORDER BY created_at DESC LIMIT 20;
+
+selectPomodoroById:
+SELECT * FROM pomodoro_session WHERE id = ?;
+
+insertPomodoroSession:
+INSERT OR REPLACE INTO pomodoro_session(id, user_id, task_title, planned_minutes, actual_minutes, status, linked_enemy_id, xp_earned, created_at, completed_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updatePomodoroStatus:
+UPDATE pomodoro_session SET status = ?, actual_minutes = ?, completed_at = ? WHERE id = ?;
+
+-- battle_record queries
+selectBattleRecordsByEnemy:
+SELECT * FROM battle_record WHERE enemy_id = ? ORDER BY created_at DESC LIMIT 50;
+
+insertBattleRecord:
+INSERT OR REPLACE INTO battle_record(id, user_id, enemy_id, action_type, damage, trigger_reason, xp_earned, ai_feedback, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- ai_config queries
+selectAiConfig:
+SELECT * FROM ai_config WHERE user_id = ?;
+
+insertAiConfig:
+INSERT OR REPLACE INTO ai_config(id, user_id, base_url, api_key, model_name, temperature, max_tokens, stream_enabled, proxy_url, is_configured, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- ai_companion_profile queries
+selectCompanionProfile:
+SELECT * FROM ai_companion_profile WHERE user_id = ?;
+
+insertCompanionProfile:
+INSERT OR REPLACE INTO ai_companion_profile(id, user_id, personality, tone_intensity, proactive_reminder_level, enable_adaptive_layout, enable_training_explanation, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- ai_summary queries
+selectRecentSummaries:
+SELECT * FROM ai_summary WHERE user_id = ? AND type = ? ORDER BY created_at DESC LIMIT 10;
+
+insertAiSummary:
+INSERT OR REPLACE INTO ai_summary(id, user_id, type, title, content, structured_insights, personality_used, generated_by, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- adaptive_ui_state queries
+selectAdaptiveUiState:
+SELECT * FROM adaptive_ui_state WHERE page = ? ORDER BY created_at DESC LIMIT 1;
+
+insertAdaptiveUiState:
+INSERT OR REPLACE INTO adaptive_ui_state(id, page, layout_style, component_order, primary_message, primary_action, reason, generated_by, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- page_interaction_event queries
+insertInteractionEvent:
+INSERT OR REPLACE INTO page_interaction_event(id, page, component_id, action, duration_millis, created_at)
+VALUES (?, ?, ?, ?, ?, ?);
+
+selectRecentInteractions:
+SELECT * FROM page_interaction_event WHERE page = ? ORDER BY created_at DESC LIMIT 50;
+
+-- living_theme_state queries
+selectThemeState:
+SELECT * FROM living_theme_state WHERE user_id = ?;
+
+insertThemeState:
+INSERT OR REPLACE INTO living_theme_state(id, user_id, base_space, growth_stage, energy_state, focus_rhythm, battle_mood, reflection_depth, active_style, active_theme_mode, animation_intensity, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- achievement queries
+selectAchievements:
+SELECT * FROM achievement WHERE user_id = ? ORDER BY unlocked_at DESC;
+
+insertAchievement:
+INSERT OR REPLACE INTO achievement(id, user_id, type, title, description, unlocked_at)
+VALUES (?, ?, ?, ?, ?, ?);
+
+-- habit_reminder queries
+selectActiveReminders:
+SELECT * FROM habit_reminder WHERE user_id = ? AND is_active = 1;
+
+insertReminder:
+INSERT OR REPLACE INTO habit_reminder(id, user_id, enemy_id, reminder_type, trigger_time, trigger_scene, message, is_active, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- growth_memory_artifact queries
+selectMemoryArtifacts:
+SELECT * FROM growth_memory_artifact WHERE user_id = ? ORDER BY created_at DESC LIMIT 50;
+
+insertMemoryArtifact:
+INSERT OR REPLACE INTO growth_memory_artifact(id, user_id, type, title, description, source_event_id, visual_token, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?);
