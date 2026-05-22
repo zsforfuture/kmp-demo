@@ -52,14 +52,16 @@
       "mcp__zai-mcp-server__extract_text_from_screenshot",
       "Bash(./gradlew :shared:compileKotlinIosSimulatorArm64)",
       "Bash(./gradlew :androidApp:assembleDebug :shared:compileKotlinIosSimulatorArm64 :shared:testAndroidHostTest)",
-      "Bash(./gradlew :shared:compileAndroidMain)"
+      "Bash(./gradlew :shared:compileAndroidMain)",
+      "Bash(mkdir -p /Users/zs/.claude/projects/-Users-zs-Desktop-project-app-test/memory)"
     ],
     "additionalDirectories": [
       "/Users/zs/Desktop/project/app-test/.claude/skills",
       "/Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace",
       "/Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/with_skill",
       "/Users/zs/Desktop/project/app-test/.claude/skills/compose-ui-workspace/iteration-1/eval-0/without_skill",
-      "/private/tmp/kotlinx"
+      "/private/tmp/kotlinx",
+      "/Users/zs/.claude/projects/-Users-zs-Desktop-project-app-test"
     ]
   }
 }
