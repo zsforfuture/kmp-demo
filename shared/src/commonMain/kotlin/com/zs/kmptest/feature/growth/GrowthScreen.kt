@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zs.kmptest.core.ai.EnemyTemplates
 import com.zs.kmptest.database.AppDatabase
 import com.zs.kmptest.feature.growth.training.game.GameScreen
 import com.zs.kmptest.feature.growth.training.game.GameViewModel
@@ -19,6 +20,7 @@ import com.zs.kmptest.model.training.TrainingType
 import com.zs.kmptest.repository.EnemyRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlin.reflect.KClass
 import androidx.lifecycle.viewmodel.CreationExtras
 
@@ -135,6 +137,7 @@ private fun TrainingTab(onStartGame: (TrainingType) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BattleTab(db: AppDatabase?, userId: String) {
     val enemies by remember(db, userId) {
@@ -145,17 +148,86 @@ private fun BattleTab(db: AppDatabase?, userId: String) {
         }
     }.collectAsState(initial = emptyList())
 
+    var showDialog by remember { mutableStateOf(false) }
+    var habitDescription by remember { mutableStateOf("") }
+    var isCreating by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false; habitDescription = "" },
+            title = { Text("创建敌人") },
+            text = {
+                Column {
+                    Text(
+                        "描述你想对抗的坏习惯：",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = habitDescription,
+                        onValueChange = { habitDescription = it },
+                        placeholder = { Text("例如：我总是熬夜刷短视频") },
+                        modifier = Modifier.fillMaxWidth(),
+                        minLines = 2,
+                        maxLines = 4,
+                        enabled = !isCreating
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (db != null && habitDescription.isNotBlank()) {
+                            isCreating = true
+                            scope.launch {
+                                val enemy = EnemyTemplates.matchTemplate(habitDescription, userId)
+                                EnemyRepository(db).saveEnemy(enemy)
+                                habitDescription = ""
+                                showDialog = false
+                                isCreating = false
+                            }
+                        }
+                    },
+                    enabled = habitDescription.isNotBlank() && !isCreating
+                ) {
+                    if (isCreating) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                    } else {
+                        Text("生成敌人")
+                    }
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDialog = false; habitDescription = "" },
+                    enabled = !isCreating
+                ) {
+                    Text("取消")
+                }
+            }
+        )
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         if (enemies.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    "还没有敌人，完成引导来创建第一个",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        "还没有敌人",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        "点击右下角 + 创建你的第一个坏习惯敌人",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         } else {
             LazyColumn(
@@ -170,7 +242,7 @@ private fun BattleTab(db: AppDatabase?, userId: String) {
         }
 
         FloatingActionButton(
-            onClick = { },
+            onClick = { showDialog = true },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp)
