@@ -14,9 +14,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zs.kmptest.database.AppDatabase
 import com.zs.kmptest.feature.growth.training.game.GameScreen
 import com.zs.kmptest.feature.growth.training.game.GameViewModel
-import com.zs.kmptest.model.enemy.EnemyStatus
 import com.zs.kmptest.model.enemy.HabitEnemy
 import com.zs.kmptest.model.training.TrainingType
+import com.zs.kmptest.repository.EnemyRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -30,7 +30,8 @@ private enum class GrowthTab(val label: String) {
 @Composable
 fun GrowthScreen(
     modifier: Modifier = Modifier,
-    db: AppDatabase? = null
+    db: AppDatabase? = null,
+    userId: String = "default_user"
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var selectedTrainingType by remember { mutableStateOf<TrainingType?>(null) }
@@ -63,7 +64,7 @@ fun GrowthScreen(
                             factory = object : androidx.lifecycle.ViewModelProvider.Factory {
                                 override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
                                     @Suppress("UNCHECKED_CAST")
-                                    return GameViewModel(db) as T
+                                    return GameViewModel(db, userId) as T
                                 }
                             }
                         )
@@ -77,7 +78,7 @@ fun GrowthScreen(
                         TrainingTab(onStartGame = { selectedTrainingType = it })
                     }
                 }
-                1 -> BattleTab()
+                1 -> BattleTab(db = db, userId = userId)
                 2 -> FocusTab()
             }
         }
@@ -133,38 +134,36 @@ private fun TrainingTab(onStartGame: (TrainingType) -> Unit) {
 }
 
 @Composable
-private fun BattleTab() {
-    val placeholderEnemies = remember {
-        listOf(
-            HabitEnemy(
-                id = "1", userId = "u1", name = "拖延领主",
-                habitType = "procrastination",
-                description = "它让你觉得'再等5分钟'是安全的",
-                hp = 180, maxHp = 220, attackPower = 10,
-                weakness = listOf("5分钟启动法", "拆解成最小步骤"),
-                status = EnemyStatus.ACTIVE,
-                createdAt = 0L, updatedAt = 0L
-            ),
-            HabitEnemy(
-                id = "2", userId = "u1", name = "深夜短视频魅影",
-                habitType = "late_night_video",
-                description = "它在你疲惫时出现，用无限下滑偷走睡眠",
-                hp = 100, maxHp = 200, attackPower = 10,
-                weakness = listOf("提前30分钟放下手机", "完成3分钟呼吸"),
-                status = EnemyStatus.ACTIVE,
-                createdAt = 0L, updatedAt = 0L
-            )
-        )
-    }
+private fun BattleTab(db: AppDatabase?, userId: String) {
+    val enemies by remember(db, userId) {
+        if (db != null) {
+            EnemyRepository(db).getActiveEnemies(userId)
+        } else {
+            kotlinx.coroutines.flow.MutableStateFlow(emptyList())
+        }
+    }.collectAsState(initial = emptyList())
 
     Box(modifier = Modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(vertical = 8.dp)
-        ) {
-            items(placeholderEnemies) { enemy ->
-                EnemyCard(enemy)
+        if (enemies.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    "还没有敌人，完成引导来创建第一个",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(vertical = 8.dp)
+            ) {
+                items(enemies) { enemy ->
+                    EnemyCard(enemy)
+                }
             }
         }
 

@@ -94,7 +94,7 @@ fun MainScreen(
         ) {
             when (selectedIndex) {
                 0 -> HomeScreen(db = db, userId = userId)
-                1 -> GrowthScreen(db = db)
+                1 -> GrowthScreen(db = db, userId = currentUserId)
                 2 -> SummaryScreen(db = db, userId = currentUserId)
             }
         }

@@ -30,7 +30,7 @@ data class GameState(
     val abilityDelta: Map<String, Int> = emptyMap()
 )
 
-class GameViewModel(private val db: AppDatabase) : ViewModel() {
+class GameViewModel(private val db: AppDatabase, private val userId: String = "default_user") : ViewModel() {
     private val trainingRepo = TrainingRepository(db)
     private val growthEngine = GrowthEngine()
 
@@ -74,7 +74,7 @@ class GameViewModel(private val db: AppDatabase) : ViewModel() {
         viewModelScope.launch {
             val session = TrainingSession(
                 id = generateId(),
-                userId = "default_user",
+                userId = userId,
                 type = _state.value.trainingType,
                 difficulty = _state.value.difficulty,
                 score = score,

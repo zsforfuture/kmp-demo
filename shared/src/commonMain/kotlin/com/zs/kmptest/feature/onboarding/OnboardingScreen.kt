@@ -21,13 +21,15 @@ import kotlinx.coroutines.flow.filter
 @Composable
 fun OnboardingScreen(
     db: AppDatabase,
-    onComplete: () -> Unit
+    onComplete: (String) -> Unit
 ) {
     val viewModel = remember { OnboardingViewModel(db) }
     val state by viewModel.state.collectAsState()
 
     LaunchedEffect(Unit) {
-        viewModel.state.filter { it.isCompleted }.collect { onComplete() }
+        viewModel.state.filter { it.isCompleted }.collect { s ->
+            s.userId?.let { onComplete(it) }
+        }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {

@@ -33,7 +33,8 @@ data class OnboardingState(
     val aiApiKey: String = "",
     val aiModelName: String = "",
     val habitDescription: String = "",
-    val isCompleted: Boolean = false
+    val isCompleted: Boolean = false,
+    val userId: String? = null
 )
 
 class OnboardingViewModel(private val db: AppDatabase) : ViewModel() {
@@ -112,7 +113,7 @@ class OnboardingViewModel(private val db: AppDatabase) : ViewModel() {
                 enemyRepo.saveEnemy(enemy)
             }
 
-            _state.value = _state.value.copy(isCompleted = true)
+            _state.value = _state.value.copy(isCompleted = true, userId = userId)
         }
     }
 }
