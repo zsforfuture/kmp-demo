@@ -1,13 +1,17 @@
 package com.zs.kmptest.repository
 
 import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
+import com.zs.kmptest.core.util.generateId
 import com.zs.kmptest.database.AppDatabase
 import com.zs.kmptest.model.ai.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.Clock
 import kotlinx.serialization.json.Json
 
 class AiRepository(private val db: AppDatabase) {
@@ -56,6 +60,39 @@ class AiRepository(private val db: AppDatabase) {
             state.reason, state.generatedBy, state.createdAt
         )
     }
+
+    // One-shot (non-Flow) reads
+
+    suspend fun getAiConfigOnce(userId: String): AiConfig? = withContext(Dispatchers.IO) {
+        db.aiConfigQueries.selectAiConfig(userId).executeAsOneOrNull()?.toConfigDomain()
+    }
+
+    suspend fun getCompanionProfileOnce(userId: String): AiCompanionProfile? = withContext(Dispatchers.IO) {
+        db.companionProfileQueries.selectCompanionProfile(userId).executeAsOneOrNull()?.toProfileDomain()
+    }
+
+    // AiSummary operations
+
+    fun getRecentSummariesFlow(userId: String, type: String): Flow<List<AiSummary>> =
+        db.aiSummaryQueries.selectRecentSummaries(userId, type)
+            .asFlow().mapToList(Dispatchers.IO)
+            .map { list -> list.map { it.toSummaryDomain() } }
+
+    fun saveAiSummary(summary: AiSummary) {
+        db.aiSummaryQueries.insertAiSummary(
+            summary.id, summary.userId, summary.type.key,
+            summary.title, summary.content, summary.structuredInsights,
+            summary.personalityUsed, summary.generatedBy, summary.createdAt
+        )
+    }
+
+    private fun com.zs.kmptest.database.Ai_summary.toSummaryDomain() = AiSummary(
+        id = id, userId = user_id, type = SummaryType.fromKey(type),
+        title = title, content = content,
+        structuredInsights = structured_insights,
+        personalityUsed = personality_used, generatedBy = generated_by,
+        createdAt = created_at
+    )
 
     private fun com.zs.kmptest.database.Ai_config.toConfigDomain() = AiConfig(
         id = id, userId = user_id, baseUrl = base_url, apiKey = api_key,

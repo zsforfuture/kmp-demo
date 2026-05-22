@@ -3,15 +3,17 @@ package com.zs.kmptest.feature.growth
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zs.kmptest.database.AppDatabase
+import com.zs.kmptest.feature.growth.training.game.GameScreen
+import com.zs.kmptest.feature.growth.training.game.GameViewModel
 import com.zs.kmptest.model.enemy.EnemyStatus
 import com.zs.kmptest.model.enemy.HabitEnemy
 import com.zs.kmptest.model.training.TrainingType
@@ -26,8 +28,12 @@ private enum class GrowthTab(val label: String) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GrowthScreen(modifier: Modifier = Modifier) {
+fun GrowthScreen(
+    modifier: Modifier = Modifier,
+    db: AppDatabase? = null
+) {
     var selectedTab by remember { mutableIntStateOf(0) }
+    var selectedTrainingType by remember { mutableStateOf<TrainingType?>(null) }
     val tabs = GrowthTab.entries
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -35,7 +41,10 @@ fun GrowthScreen(modifier: Modifier = Modifier) {
             tabs.forEachIndexed { index, tab ->
                 SegmentedButton(
                     selected = index == selectedTab,
-                    onClick = { selectedTab = index },
+                    onClick = {
+                        selectedTab = index
+                        selectedTrainingType = null
+                    },
                     shape = SegmentedButtonDefaults.itemShape(index, tabs.size)
                 ) {
                     Text(tab.label)
@@ -47,7 +56,27 @@ fun GrowthScreen(modifier: Modifier = Modifier) {
 
         Box(modifier = Modifier.fillMaxSize()) {
             when (selectedTab) {
-                0 -> TrainingTab()
+                0 -> {
+                    val type = selectedTrainingType
+                    if (type != null && db != null) {
+                        val gameViewModel: GameViewModel = viewModel(
+                            factory = object : androidx.lifecycle.ViewModelProvider.Factory {
+                                override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                                    @Suppress("UNCHECKED_CAST")
+                                    return GameViewModel(db) as T
+                                }
+                            }
+                        )
+                        GameScreen(
+                            trainingType = type,
+                            difficulty = 1,
+                            viewModel = gameViewModel,
+                            onBack = { selectedTrainingType = null }
+                        )
+                    } else {
+                        TrainingTab(onStartGame = { selectedTrainingType = it })
+                    }
+                }
                 1 -> BattleTab()
                 2 -> FocusTab()
             }
@@ -56,7 +85,7 @@ fun GrowthScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TrainingTab() {
+private fun TrainingTab(onStartGame: (TrainingType) -> Unit) {
     val trainingInfo = listOf(
         Triple(TrainingType.QUICK_CLASSIFY, "快速判断刺激类别", "通过快速分类训练反应速度"),
         Triple(TrainingType.NUMBER_ECHO, "记忆并复现数字序列", "通过数字回声训练工作记忆"),
@@ -94,7 +123,7 @@ private fun TrainingTab() {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    Button(onClick = { }, modifier = Modifier.align(Alignment.End)) {
+                    Button(onClick = { onStartGame(type) }, modifier = Modifier.align(Alignment.End)) {
                         Text("开始")
                     }
                 }
@@ -105,7 +134,6 @@ private fun TrainingTab() {
 
 @Composable
 private fun BattleTab() {
-    // Placeholder enemies for UI — in real app, load from ViewModel/DB
     val placeholderEnemies = remember {
         listOf(
             HabitEnemy(
@@ -259,7 +287,6 @@ private fun FocusTab() {
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Circular countdown display
         val minutes = remainingSeconds / 60
         val seconds = remainingSeconds % 60
         val progress = if (selectedDuration > 0) {

@@ -15,12 +15,14 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.zs.kmptest.database.AppDatabase
 import com.zs.kmptest.feature.growth.GrowthScreen
 import com.zs.kmptest.feature.home.HomeScreen
+import com.zs.kmptest.feature.settings.SettingsScreen
 import com.zs.kmptest.feature.summary.SummaryScreen
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -37,6 +39,17 @@ fun MainScreen(
     onAiConfigClick: () -> Unit = {}
 ) {
     var selectedIndex by remember { mutableIntStateOf(0) }
+    var showSettings by remember { mutableStateOf(false) }
+    val currentUserId = userId ?: "default_user"
+
+    if (showSettings) {
+        SettingsScreen(
+            onBack = { showSettings = false },
+            userId = currentUserId,
+            db = db
+        )
+        return
+    }
 
     val tabs = listOf(
         TabItem(Res.drawable.ic_home, "首页"),
@@ -49,7 +62,7 @@ fun MainScreen(
             TopAppBar(
                 title = { Text("Noma") },
                 actions = {
-                    IconButton(onClick = onAiConfigClick) {
+                    IconButton(onClick = { showSettings = true }) {
                         Text("🤖")
                     }
                 },
@@ -81,8 +94,8 @@ fun MainScreen(
         ) {
             when (selectedIndex) {
                 0 -> HomeScreen(db = db, userId = userId)
-                1 -> GrowthScreen()
-                2 -> SummaryScreen()
+                1 -> GrowthScreen(db = db)
+                2 -> SummaryScreen(db = db, userId = currentUserId)
             }
         }
     }
