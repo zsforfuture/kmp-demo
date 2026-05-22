@@ -1,47 +1,58 @@
 package com.zs.kmptest
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import com.zs.kmptest.ui.discover.DiscoverScreen
-import com.zs.kmptest.ui.home.HomeScreen
-import com.zs.kmptest.ui.settings.SettingsScreen
-import kmptest.shared.generated.resources.Res
-import kmptest.shared.generated.resources.ic_discover
-import kmptest.shared.generated.resources.ic_home
-import kmptest.shared.generated.resources.ic_settings
+import com.zs.kmptest.feature.growth.GrowthScreen
+import com.zs.kmptest.feature.home.HomeScreen
+import com.zs.kmptest.feature.summary.SummaryScreen
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import kmptest.shared.generated.resources.Res
+import kmptest.shared.generated.resources.ic_home
+import kmptest.shared.generated.resources.ic_discover
+import kmptest.shared.generated.resources.ic_settings
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
+fun MainScreen(
+    onAiConfigClick: () -> Unit = {}
+) {
     var selectedIndex by remember { mutableIntStateOf(0) }
 
     val tabs = listOf(
         TabItem(Res.drawable.ic_home, "首页"),
-        TabItem(Res.drawable.ic_discover, "发现"),
-        TabItem(Res.drawable.ic_settings, "设置")
+        TabItem(Res.drawable.ic_discover, "成长"),
+        TabItem(Res.drawable.ic_settings, "总结")
     )
 
-    val density = LocalDensity.current
-    val safeTop = with(density) { WindowInsets.safeDrawing.getTop(this).toDp() }
-
     Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            TopAppBar(
+                title = { Text("Noma") },
+                actions = {
+                    IconButton(onClick = onAiConfigClick) {
+                        Text("🤖")
+                    }
+                },
+                windowInsets = TopAppBarDefaults.windowInsets
+            )
+        },
         bottomBar = {
             NavigationBar {
                 tabs.forEachIndexed { index, tab ->
@@ -62,14 +73,13 @@ fun MainScreen() {
     ) { innerPadding ->
         Box(
             modifier = Modifier
-                .padding(top = safeTop)
                 .padding(innerPadding)
                 .fillMaxSize()
         ) {
             when (selectedIndex) {
                 0 -> HomeScreen()
-                1 -> DiscoverScreen()
-                2 -> SettingsScreen()
+                1 -> GrowthScreen()
+                2 -> SummaryScreen()
             }
         }
     }

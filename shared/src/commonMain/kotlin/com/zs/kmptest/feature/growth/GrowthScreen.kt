@@ -1,4 +1,4 @@
-package com.zs.kmptest.ui.discover
+package com.zs.kmptest.feature.growth
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,11 +9,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
 @Composable
-fun DiscoverScreen(modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier,
-        contentAlignment = Alignment.Center
-    ) {
-        Text("发现", style = MaterialTheme.typography.headlineMedium)
+fun GrowthScreen(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text("成长", style = MaterialTheme.typography.headlineMedium)
     }
 }
